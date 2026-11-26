@@ -169,6 +169,25 @@ func getCfg() Config {
 	return cfg
 }
 
+// 2.0.0 파일 탐색기 · Finder 로 폴더 열기
+func openFolder(dir string) error {
+	var c *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		c = exec.Command("explorer", dir)
+	case "darwin":
+		c = exec.Command("open", dir)
+	default:
+		c = exec.Command("xdg-open", dir)
+	}
+	hideWindow(c)
+	if err := c.Start(); err != nil {
+		return err
+	}
+	go func() { _ = c.Wait() }() // explorer 는 늘 1 을 돌려주므로 결과는 보지 않음
+	return nil
+}
+
 func openBrowser(url string) {
 	var c *exec.Cmd
 	switch runtime.GOOS {

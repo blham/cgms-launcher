@@ -413,6 +413,34 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
+	mux.HandleFunc("/api/folder", guard(func(w http.ResponseWriter, r *http.Request) { // 2.0.0 런처 · 게임 · 스크린샷 폴더 열기 (정해진 세 곳만)
+		var in struct {
+			Which string `json:"which"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<10)).Decode(&in)
+		var dir string
+		switch in.Which {
+		case "launcher":
+			dir = dataDir
+		case "game":
+			dir = gameDir()
+		case "screenshots":
+			dir = filepath.Join(gameDir(), "screenshots")
+		default:
+			writeJSON(w, map[string]string{"error": "알 수 없는 폴더예요"})
+			return
+		}
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			writeJSON(w, map[string]string{"error": "폴더를 만들지 못했어요"})
+			return
+		}
+		if err := openFolder(dir); err != nil {
+			logger.Printf("폴더를 열지 못함: %v (%s)", err, dir)
+			writeJSON(w, map[string]string{"error": "폴더를 열지 못했어요"})
+			return
+		}
+		writeJSON(w, map[string]bool{"ok": true})
+	}))
 	mux.HandleFunc("/api/log", guard(func(w http.ResponseWriter, r *http.Request) { // 1.9.5 문제 신고용 기록 (복사 · 저장)
 		var q struct {
 			Save bool `json:"save"`

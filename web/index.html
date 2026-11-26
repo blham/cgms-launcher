@@ -568,6 +568,7 @@ canvas#fib{position:absolute;inset:0}
       <div class="fr"><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
       <div class="fr"><label>디스코드</label><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bs navy" id="dcLink">디스코드 연결</button><span id="dcState" style="color:var(--mu);font-size:12.5px"></span></div><small>세력 역할·음성 채널이 자동으로 맞춰지고, 처음 들어올 때 입장 확인도 이걸로 해요</small></div></div>
       <div class="fr"><label>켜면 바로 접속</label><div><div class="seg" id="autoSeg"><button class="bg" data-v="1">예</button><button class="bg" data-v="0">아니요</button></div><select id="auto" hidden><option value="1">예</option><option value="0">아니요</option></select></div></div>
+      <div class="fr"><label>파일 열기</label><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="bg" data-folder="launcher">런처 폴더</button><button class="bg" data-folder="game">게임 폴더</button><button class="bg" data-folder="screenshots">스크린샷</button><span id="fdMsg" style="color:var(--mu);font-size:12.5px"></span></div><small>게임 폴더에는 모드 · 리소스팩 · 설정이 있어요. 서버가 넣은 모드는 지우거나 바꾸지 마세요</small></div></div>
       <div class="fr"><label>문제 신고</label><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="bg" id="logCopy">기록 복사</button><button class="bg" id="logSave">파일로 저장</button><span id="logMsg" style="color:var(--mu);font-size:12.5px"></span></div><small>런처·게임 기록의 끝부분이에요. 서버 주소와 로그인 정보는 가려져요</small></div></div>
       <div class="fr"><label>약관</label><div><button class="bg" id="termsView">이용약관·개인정보 안내 보기</button></div></div>
       <div class="acts"><button class="bp" id="save">저장</button><span id="saved">저장했어요</span><span style="flex:1"></span><button class="bs" id="quit">런처 끄기</button></div>
@@ -1236,6 +1237,9 @@ function tSync(){const ok=treqs.every(c=>c.checked);$("tAll").checked=ok;$("tOk"
 treqs.forEach(c=>c.onchange=tSync);$("tAll").onchange=()=>{treqs.forEach(c=>c.checked=$("tAll").checked);tSync()};
 $("tOk").onclick=async()=>{$("tOk").disabled=true;await post("/api/terms");$("termsGate").hidden=true;tick()};
 $("tClose").onclick=()=>{termsView=false;$("termsGate").hidden=true;$("termsGate").classList.remove("view")};
+// 2.0.0 폴더 열기
+document.querySelectorAll("[data-folder]").forEach(b=>b.onclick=async()=>{let r;try{r=await post("/api/folder",{which:b.dataset.folder})}catch(e){r=null}
+  const m=$("fdMsg");m.textContent=r&&r.ok?"열었어요":(r&&r.error)||"폴더를 열지 못했어요";clearTimeout(m._t);m._t=setTimeout(()=>{m.textContent=""},4000)});
 // 1.9.5 문제 신고용 기록
 function logMsg(t){const m=$("logMsg");m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>{m.textContent=""},6000)}
 $("logCopy").onclick=async()=>{let r;try{r=await post("/api/log",{})}catch(e){return logMsg("기록을 읽지 못했어요")}
