@@ -179,8 +179,7 @@ func writeRealName() {
 	_ = os.Remove(filepath.Join(gameDir(), "koreawar-profile.txt")) // 1.8.1 예전 이름 (보조 모드 1.4.2 는 새 이름을 먼저 읽음)
 	p := filepath.Join(gameDir(), "asiawar-profile.txt")
 	if n == "" {
-		_ = os.Remove(p)
-		return
+		n = "-" // 2.0.0 실명이 없어도 보조 모드가 서버에 런처 신호 · 디스코드 표를 보내게 (서버는 "-" 를 이름으로 쓰지 않음)
 	}
 	// 1.4.9 보조 모드가 이 주소의 서버에만 보냄 (다른 서버에 실명·표가 새지 않게)
 	body := "server:" + serverAddr() + "\n" + n + "\n"
@@ -191,15 +190,8 @@ func writeRealName() {
 	_ = os.WriteFile(p, []byte(body), 0o600)
 }
 
-func needRealName() error {
-	if !realNameRe.MatchString(getCfg().RealName) {
-		return errors.New("게임 속 이름(실명)을 먼저 적어 주세요. 한글 2~10글자, 다른 사람에게 그 이름으로 보여요.")
-	}
-	if badName(getCfg().RealName) { // 1.8.2
-		return errors.New("호패 이름에 쓸 수 없는 말이 들어 있어요. 설정에서 본명으로 바꿔 주세요.")
-	}
-	return nil
-}
+// 2.0.0 실명 없앰 (서버 5.4.4~): 이름 없이도 켬 (예전: 한글 2~10글자 검사 · 금칙어)
+func needRealName() error { return nil }
 
 // 서버로 바로 접속: 보조 모드가 첫 화면에서 읽고 지움 (10분 안에 켠 게임만)
 func writeAutoJoin() {

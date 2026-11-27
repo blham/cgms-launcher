@@ -536,7 +536,7 @@ canvas#fib{position:absolute;inset:0}
   <div class="dcols">
     <div>
       <div class="doc cl pad"><div class="cap">후원하는 법</div><div id="dNote"></div>
-        <ol class="steps"><li>폰 카메라로 QR 을 찍거나, 계좌번호를 복사해서 보내요.</li><li>본인 이름(실명)으로 보내면 감사판에 이름이 올라가요.</li></ol>
+        <ol class="steps"><li>폰 카메라로 QR 을 찍거나, 계좌번호를 복사해서 보내요.</li><li>디스코드 별명과 같은 이름으로 보내면 감사판에 이름이 올라가요.</li></ol>
         <div class="pay"><button class="toss" id="dToss" hidden>토스로 후원 ↗</button><button class="kakao" id="dKakao" hidden>카카오페이 ↗</button><button class="kofi" id="dGo" hidden>Ko-fi ↗</button></div>
         <div class="bank" id="dBank" hidden><div class="qr" id="dQr" hidden></div><div><div class="exp" style="margin:0" id="dQrTip">계좌로 보내기</div><b id="dBankTxt"></b><button class="bs" id="dBankCopy">계좌번호 복사</button></div></div>
         <div class="exp" id="dGoNote"></div></div>
@@ -570,7 +570,7 @@ canvas#fib{position:absolute;inset:0}
   <div class="scols">
     <div class="doc cl" style="padding:4px 22px 18px">
       <div class="fr"><label>메모리</label><div><div class="seg" id="memSeg"></div><small>많이 줄수록 부드럽지만, 컴퓨터 메모리의 절반을 넘기지 마세요</small><select id="mem" hidden><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div></div>
-      <div class="fr"><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
+      <div class="fr" hidden><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
       <div class="fr"><label>디스코드</label><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bs navy" id="dcLink">디스코드 연결</button><span id="dcState" style="color:var(--mu);font-size:12.5px"></span></div><small>세력 역할·음성 채널이 자동으로 맞춰지고, 처음 들어올 때 입장 확인도 이걸로 해요</small></div></div>
       <div class="fr"><label>켜면 바로 접속</label><div><div class="seg" id="autoSeg"><button class="bg" data-v="1">예</button><button class="bg" data-v="0">아니요</button></div><select id="auto" hidden><option value="1">예</option><option value="0">아니요</option></select></div></div>
       <div class="fr"><label>파일 열기</label><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="bg" data-folder="launcher">런처 폴더</button><button class="bg" data-folder="game">게임 폴더</button><button class="bg" data-folder="screenshots">스크린샷</button><span id="fdMsg" style="color:var(--mu);font-size:12.5px"></span></div><small>게임 폴더에는 모드 · 리소스팩 · 설정이 있어요. 서버가 넣은 모드는 지우거나 바꾸지 마세요</small></div></div>
@@ -578,7 +578,7 @@ canvas#fib{position:absolute;inset:0}
       <div class="fr"><label>약관</label><div><button class="bg" id="termsView">이용약관·개인정보 안내 보기</button></div></div>
       <div class="acts"><button class="bp" id="save">저장</button><span id="saved">저장했어요</span><span style="flex:1"></span><button class="bs" id="quit">런처 끄기</button></div>
     </div>
-    <div class="doc cl pad"><div class="cap">나의 호패<span>게임 속 신분</span></div><div class="hopae"><div id="hpName">이름</div><small>아시아 워 백성</small></div><div class="cap4">게임 속 이름을 바꾸면 호패도 같이 바뀌어요</div></div>
+    <div class="doc cl pad"><div class="cap">나의 호패<span>게임 속 신분</span></div><div class="hopae"><div id="hpName">이름</div><small>아시아 워 백성</small></div><div class="cap4">마인크래프트 닉네임이 호패에 새겨져요</div></div>
   </div>
 </section>
 
@@ -808,10 +808,11 @@ async function tick(){
   $("barv").style.width=(st.total>0?Math.min(100,Math.round(st.done*100/st.total)):(busy?8:(s.running||st.phase==="done"?100:0)))+"%";
   $("stat").textContent=(st.text||"")+(st.total>0&&busy?`  ${st.done} / ${st.total}`:"")||" ";
   $("err").hidden=!st.error; if(st.error)$("err").innerHTML=esc(st.error)+(st.logTail?`<pre>${esc(st.logTail)}</pre>`:"");
+  if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
   if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");$("rname").value=s.config.realName||"";hopae()}
   const needTerms=!!s.askTerms; if(needTerms)openTerms(false); else if(!termsView)$("termsGate").hidden=true;   // 1.7.4
   if(needTerms) $("play").disabled=true;
-  const noName=!s.config.realName&&!needTerms; $("nameGate").hidden=!noName; if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
+  const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
   $("ver").textContent=`CGMS Launcher ${s.version}`+(s.newerLauncher?` · 새 런처 ${s.newerLauncher} 이 나왔어요`+(s.store?" (Microsoft Store 에서 업데이트)":""):"");
   {const u=s.update||""; $("updBtn").hidden=!u; if(u&&!$("updBtn").disabled) $("updTxt").textContent=`새 런처 ${u} 업데이트`;}
@@ -1224,7 +1225,7 @@ function setSeg(id,v){$(id).value=v;document.querySelectorAll(`#${id}Seg .bg`).f
 document.querySelectorAll("#memSeg .bg").forEach(b=>b.onclick=()=>setSeg("mem",b.dataset.v));
 document.querySelectorAll("#autoSeg .bg").forEach(b=>b.onclick=()=>setSeg("auto",b.dataset.v));
 function fitVert(el,name,big,len){const n=[...name].length;el.textContent=name||"이름";el.style.fontSize=(n<=3?big:n<=4?big*.85:n<=6?big*.66:big*.5)+"px";el.style.letterSpacing=n<=4?".22em":".08em"}
-function hopae(){fitVert($("hpName"),$("rname").value.trim(),40)}
+function hopae(){fitVert($("hpName"),(window.ACC_NAME||"").trim(),40)}   // 2.0.0 호패 = 마인크래프트 닉네임
 $("rname").addEventListener("input",hopae);
 $("gateName").addEventListener("input",()=>{const v=$("gateName").value.trim();fitVert($("gatePrev"),v,28);$("gatePrev").classList.toggle("on",!!v)});
 // ---------------- 버튼
