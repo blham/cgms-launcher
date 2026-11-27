@@ -307,6 +307,11 @@ canvas#fib{position:absolute;inset:0}
 #gSearch:focus{border-color:var(--sel);box-shadow:0 0 0 2px rgba(23,88,76,.2)}
 .gi{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 10px 8px 8px;border-bottom:1px dashed var(--line);cursor:pointer}
 .gi:hover{background:rgba(23,88,76,.06)}
+.gsec{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font:800 13px var(--serif);letter-spacing:.06em}
+.gsec::before{content:"";width:14px;height:14px;background:var(--gsc);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+.gsec::after{content:"";flex:1;height:1px;background:var(--gsc);opacity:.45}
+.gsec.can{--gsc:#4f8a2c;color:#3d6e1f}.gsec.cannot{--gsc:#9c2b25;color:#8a241f}
+.gsec:first-child{margin-top:2px}
 .gi .no{flex:none;width:30px;height:30px;display:grid;place-items:center;font:800 13px var(--serif);color:#FFF0D0;background:var(--gc,var(--ju));box-shadow:inset 0 0 0 1.5px rgba(255,240,208,.6)}
 .gi .ic{flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--ji3);border:1px solid rgba(73,48,31,.4);box-shadow:inset 0 0 0 2px var(--ji3),inset 0 0 0 3px var(--gc,rgba(152,45,37,.55))}
 .gi .ic img,#gHead h3 img{width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -696,13 +701,16 @@ function gEl(tag,runs,cls){const e=document.createElement(tag);if(cls)e.classNam
     if(r.b||r.c){const w=document.createElement(r.b?"strong":"span");if(r.c&&/^#[0-9a-f]{6}$/i.test(r.c))w.style.color=inkTone(r.c);w.appendChild(n);n=w}
     e.appendChild(n)}
   return e}
-function gChapters(){if(!GD)return[];const cs=(GD.chapters||[]).slice();
+function gChapters(){if(!GD)return[];const cs=(GD.chapters||[]).slice().sort((a,b)=>(a.group==="cannot")-(b.group==="cannot"));   // 2.0.0 할 수 있는 것 먼저
   if((GD.regions||[]).length){const at=Math.min(2,cs.length);cs.splice(at,0,{id:"_regions",title:"성과 특산품",summary:"성마다 수호상과 차지하면 얻는 효과",color:"#c5a04d",iconData:GD.regionsIcon,regions:GD.regions})}
   return cs}
 function gToc(){const cs=gChapters(), q=gQ.toLowerCase(), box=$("gToc");box.innerHTML="";let shown=0;
+  let lastG=null;
   cs.forEach((ch,i)=>{let hits=0;
     if(q){const all=ch.regions?ch.regions.map(r=>r.name+" "+r.statue+" "+r.perks.map(p=>p.name+" "+p.desc).join(" ")).join(" "):gText(ch);
       hits=all.toLowerCase().split(q).length-1;if(!hits)return}
+    const grp=ch.group==="cannot"?"cannot":"can";
+    if(!q&&grp!==lastG){lastG=grp;const h=document.createElement("div");h.className="gsec "+grp;h.textContent=grp==="cannot"?"할 수 없는 것":"할 수 있는 것";box.appendChild(h)}
     shown++;const b=document.createElement("button");b.className="gi"+(i===gSel?" on":"");
     if(ch.color&&/^#[0-9a-f]{6}$/i.test(ch.color))b.style.setProperty("--gc",inkTone(ch.color));
     const okIc=typeof ch.iconData==="string"&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(ch.iconData);
