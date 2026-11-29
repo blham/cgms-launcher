@@ -144,6 +144,11 @@ func registerAPI(mux *http.ServeMux) {
 		cfgMu.Unlock()
 		saveConfig()
 		writeRealName()
+		if currentAccount() != nil { // 2.0.1 런처로 로그인했으면 게임에 들어가지 않아도 계정 확인 (실패하면 예전처럼 게임 접속 때 묶임)
+			if err := claimDiscordByLogin(s); err != nil {
+				fmt.Println("디스코드 연결: 로그인으로 계정 확인 못 함 —", scrubLog(err.Error()))
+			}
+		}
 		openBrowser(filesBase() + "/discord/link?s=" + s)
 		writeJSON(w, map[string]bool{"opened": true})
 	}))
