@@ -388,8 +388,19 @@ canvas#fib{position:absolute;inset:0}
 .hopae{position:relative;margin:16px auto 6px;width:200px;height:318px;border-radius:14px 14px 10px 10px;background:linear-gradient(90deg,#c69a5c,#e2bd82 30%,#d2a86a 70%,#b3864a);
  box-shadow:inset 0 0 0 3px #8a5e2c,inset 0 0 0 7px #d9b277,inset 0 0 0 8px #8a5e2c,0 12px 22px rgba(73,48,31,.28);display:flex;justify-content:center;padding-top:42px}
 .hopae:before{content:"";position:absolute;top:14px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#5a3a1c;box-shadow:inset 0 2px 2px #0006}
-#hpName{writing-mode:vertical-rl;font:900 40px var(--serif);letter-spacing:.22em;color:#2a1a0c;max-height:236px;overflow:hidden}
 .hopae small{position:absolute;bottom:20px;left:0;right:0;text-align:center;font:700 12px var(--serif);color:#5a3a1c;letter-spacing:.15em}
+/* 2.0.3 나의 모습 (스킨 3D) · 단축키 — 호패 대신 */
+.skinbox{position:relative;margin:4px auto 0;height:262px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 86%,rgba(73,48,31,.22),transparent 70%),linear-gradient(#efe3c7,#e6d6b2);box-shadow:inset 0 0 0 1px rgba(73,48,31,.18);overflow:hidden;cursor:grab;user-select:none}
+.skinbox:active{cursor:grabbing}
+.skstage{position:absolute;left:50%;top:22px;width:0;height:0;perspective:900px}
+.sk3d{position:absolute;transform-style:preserve-3d}
+.sk3d .pt{position:absolute;transform-style:preserve-3d}
+.sk3d .fc{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;backface-visibility:hidden}
+.skname{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:800 17px var(--serif);letter-spacing:.06em;color:#2a1a0c}
+.sknote{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:500 11.5px var(--sans);color:var(--mu2)}
+.keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;align-items:center;padding:2px 4px}
+.keys kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 7px;font:800 13px var(--sans);color:#2a1a0c;background:linear-gradient(#fbf3df,#e7d6b1);border-radius:5px;box-shadow:inset 0 0 0 1px #8a6a3e,0 2px 0 #8a6a3e}
+.keys span{font:500 12.5px var(--sans);color:var(--meok)}
 .cap4{text-align:center;font:500 12.5px var(--sans);color:var(--mu2);margin-top:12px}
 
 /* 창살 테두리 팝업 */
@@ -580,7 +591,8 @@ canvas#fib{position:absolute;inset:0}
       <div class="fr"><label>약관</label><div><button class="bg" id="termsView">이용약관·개인정보 안내 보기</button></div></div>
       <div class="acts"><button class="bp" id="save">저장</button><span id="saved">저장했어요</span><span style="flex:1"></span><button class="bs" id="quit">런처 끄기</button></div>
     </div>
-    <div class="doc cl pad"><div class="cap">나의 호패<span>게임 속 신분</span></div><div class="hopae"><div id="hpName">이름</div><small>아시아 워 백성</small></div><div class="cap4">마인크래프트 닉네임이 호패에 새겨져요</div></div>
+    <div class="doc cl pad"><div class="cap">나의 모습<span>끌어서 돌려 보기</span></div><div class="skinbox" id="skinbox"><div class="skstage"><div class="sk3d" id="sk3d"></div></div><div class="skname" id="hpName">이름</div><div class="sknote" id="skNote"></div></div>
+      <div class="cap" style="margin-top:14px">단축키<span>게임 안에서</span></div><div class="keys" id="keysBox"></div><div class="cap4">바꾸기: 설정 → 조작 → 키 지정 → 아시아 워</div></div>
   </div>
 </section>
 
@@ -1227,7 +1239,62 @@ function setSeg(id,v){$(id).value=v;document.querySelectorAll(`#${id}Seg .bg`).f
 document.querySelectorAll("#memSeg .bg").forEach(b=>b.onclick=()=>setSeg("mem",b.dataset.v));
 document.querySelectorAll("#autoSeg .bg").forEach(b=>b.onclick=()=>setSeg("auto",b.dataset.v));
 function fitVert(el,name,big,len){const n=[...name].length;el.textContent=name||"이름";el.style.fontSize=(n<=3?big:n<=4?big*.85:n<=6?big*.66:big*.5)+"px";el.style.letterSpacing=n<=4?".22em":".08em"}
-function hopae(){fitVert($("hpName"),(window.ACC_NAME||"").trim(),40)}   // 2.0.0 호패 = 마인크래프트 닉네임
+function hopae(){const n=(window.ACC_NAME||"").trim();$("hpName").textContent=n||"로그인하면 내 모습이 보여요";$("hpName").style.fontSize=n?"17px":"13px";loadSkin()}   // 2.0.3 호패 대신 스킨 + 닉네임
+// ---------------- 2.0.3 나의 모습: 스킨을 상자 여섯 개 (머리 · 몸 · 팔 둘 · 다리 둘) + 겉옷 층으로 CSS 3D 로 그림
+let skinURL="",skinModel="classic",skinFor=null,skYaw=-28,skDrag=null,skT0=performance.now();
+async function loadSkin(){
+  const who=(window.ACC_NAME||"").trim(); if(who===skinFor)return; skinFor=who;
+  if(!who){skinURL="";buildSkin();return}
+  try{const r=await fetch("/api/skin?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;skinModel=r.headers.get("X-Skin-Model")||"classic";const b=await r.blob();skinURL=URL.createObjectURL(b)}catch(e){skinURL=""}
+  buildSkin();
+}
+function skinTall(cb){if(!skinURL){cb(64);return}const im=new Image();im.onload=()=>cb(im.naturalHeight>=64?64:32);im.onerror=()=>cb(64);im.src=skinURL}
+function buildSkin(){
+  const box=$("sk3d"); box.innerHTML=""; $("skNote").textContent=skinURL?"":(window.ACC_NAME?"스킨을 받지 못했어요":"");
+  skinTall(H=>{
+    const S=6, slim=skinModel==="slim", aw=slim?3:4, old=H===32;
+    // [이름, u, v, 너비, 높이, 깊이, 가운데 x, 가운데 y (발에서 위로), 겉옷 u, v, 흔드는 쪽]
+    const P=[["head",0,0,8,8,8,0,28,32,0,0],["body",16,16,8,12,4,0,18,16,32,0],
+      ["rarm",40,16,aw,12,4,-(4+aw/2),18,40,32,1],["larm",old?40:32,old?16:48,aw,12,4,4+aw/2,18,old?-1:48,48,-1],
+      ["rleg",0,16,4,12,4,-2,6,0,32,-1],["lleg",old?0:16,old?16:48,4,12,4,2,6,old?-1:0,48,1]];
+    for(const [nm,u,v,w,h,d,cx,cy,ou,ov,sw] of P){
+      const part=document.createElement("div");part.className="pt";part.dataset.sw=sw;part.dataset.nm=nm;
+      part.style.cssText=`width:${w*S}px;height:${h*S}px;left:${cx*S-w*S/2}px;top:${(32-cy)*S-h*S/2}px;transform-origin:50% ${nm==="head"?"100%":"0"}`;
+      cube(part,u,v,w,h,d,S,H,1);
+      if(ou>=0&&!(old&&nm!=="head")){const o=document.createElement("div");o.className="pt";o.style.cssText=`width:${w*S}px;height:${h*S}px;left:0;top:0;transform:scale3d(${(w+1)/w},${(h+1)/h},${(d+1)/d})`;cube(o,ou,ov,w,h,d,S,H,0);part.appendChild(o)}
+      box.appendChild(part);
+    }
+  });
+}
+function cube(el,u,v,w,h,d,S,H,base){
+  // 마인크래프트 스킨 상자 펼침: 위 (u+d,v) · 아래 (u+d+w,v) · 오른쪽 (u,v+d) · 앞 (u+d,v+d) · 왼쪽 (u+d+w,v+d) · 뒤 (u+2d+w,v+d)
+  const F=[[u+d,v,w,d,`rotateX(90deg) translateZ(${h*S/2}px)`],[u+d+w,v,w,d,`rotateX(-90deg) translateZ(${h*S/2}px) scaleY(-1)`],
+    [u,v+d,d,h,`rotateY(-90deg) translateZ(${w*S/2}px)`],[u+d,v+d,w,h,`translateZ(${d*S/2}px)`],
+    [u+d+w,v+d,d,h,`rotateY(90deg) translateZ(${w*S/2}px)`],[u+2*d+w,v+d,w,h,`rotateY(180deg) translateZ(${d*S/2}px)`]];
+  for(const [fu,fv,fw,fh,tf] of F){
+    const f=document.createElement("div");f.className="fc";
+    f.style.cssText=`width:${fw*S}px;height:${fh*S}px;left:${(w*S-fw*S)/2}px;top:${(h*S-fh*S)/2}px;transform:${tf};`+
+      (skinURL?`background-image:url(${skinURL});background-size:${64*S}px ${H*S}px;background-position:${-fu*S}px ${-fv*S}px`:`background:${base?"rgba(90,58,28,.28)":"transparent"}`);
+    if(!base&&!skinURL)continue;
+    el.appendChild(f);
+  }
+}
+function skinTick(now){
+  const box=$("sk3d"); if(box){
+    const t=(now-skT0)/1000, sway=skDrag?0:Math.sin(t*0.6)*10;
+    box.style.transform=`translateX(${-8*6}px) rotateX(-8deg) rotateY(${skYaw+sway}deg)`;
+    for(const p of box.children){const sw=+p.dataset.sw;if(!sw)continue;p.style.transform=`rotateX(${Math.sin(t*2.2)*14*sw}deg)`}
+    const hd=box.querySelector('[data-nm="head"]'); if(hd) hd.style.transform=`rotateY(${Math.sin(t*0.9)*8}deg) rotateX(${Math.sin(t*0.7)*4}deg)`;
+  }
+  requestAnimationFrame(skinTick);
+}
+requestAnimationFrame(skinTick);
+$("skinbox").addEventListener("pointerdown",e=>{skDrag={x:e.clientX,yaw:skYaw};$("skinbox").setPointerCapture(e.pointerId)});
+$("skinbox").addEventListener("pointermove",e=>{if(skDrag)skYaw=skDrag.yaw+(e.clientX-skDrag.x)*0.8});
+$("skinbox").addEventListener("pointerup",()=>{skDrag=null});
+// 단축키 (보조 모드 기본값)
+$("keysBox").innerHTML=[["M","큰 지도"],["G","세력 핑"],["J","퀘스트 접기"],["U","화면 표시 끄기"],["K","화면 배치 바꾸기"],["H","카지노 안내판"],["F1","모든 화면 숨기기"],["F2","스크린샷"]]
+  .map(([k,t])=>`<kbd>${k}</kbd><span>${t}</span>`).join("");
 $("rname").addEventListener("input",hopae);
 $("gateName").addEventListener("input",()=>{const v=$("gateName").value.trim();fitVert($("gatePrev"),v,28);$("gatePrev").classList.toggle("on",!!v)});
 // ---------------- 버튼
