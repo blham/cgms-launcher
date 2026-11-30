@@ -390,9 +390,9 @@ canvas#fib{position:absolute;inset:0}
 .hopae:before{content:"";position:absolute;top:14px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#5a3a1c;box-shadow:inset 0 2px 2px #0006}
 .hopae small{position:absolute;bottom:20px;left:0;right:0;text-align:center;font:700 12px var(--serif);color:#5a3a1c;letter-spacing:.15em}
 /* 2.0.3 나의 모습 (스킨 3D) · 단축키 — 호패 대신 */
-.skinbox{position:relative;margin:4px auto 0;height:262px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 86%,rgba(73,48,31,.22),transparent 70%),linear-gradient(#efe3c7,#e6d6b2);box-shadow:inset 0 0 0 1px rgba(73,48,31,.18);overflow:hidden;cursor:grab;user-select:none}
+.skinbox{position:relative;margin:4px auto 0;height:292px;border-radius:12px;background:radial-gradient(ellipse 60% 18% at 50% 86%,rgba(73,48,31,.22),transparent 70%),linear-gradient(#efe3c7,#e6d6b2);box-shadow:inset 0 0 0 1px rgba(73,48,31,.18);overflow:hidden;cursor:grab;user-select:none}
 .skinbox:active{cursor:grabbing}
-.skstage{position:absolute;left:50%;top:22px;width:0;height:0;perspective:900px}
+.skstage{position:absolute;left:50%;top:50px;width:0;height:0;perspective:900px}
 .sk3d{position:absolute;transform-style:preserve-3d}
 .sk3d .pt{position:absolute;transform-style:preserve-3d}
 .sk3d .fc{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;backface-visibility:hidden}
@@ -591,7 +591,7 @@ canvas#fib{position:absolute;inset:0}
       <div class="fr"><label>약관</label><div><button class="bg" id="termsView">이용약관·개인정보 안내 보기</button></div></div>
       <div class="acts"><button class="bp" id="save">저장</button><span id="saved">저장했어요</span><span style="flex:1"></span><button class="bs" id="quit">런처 끄기</button></div>
     </div>
-    <div class="doc cl pad"><div class="cap">나의 모습<span>끌어서 돌려 보기</span></div><div class="skinbox" id="skinbox"><div class="skstage"><div class="sk3d" id="sk3d"></div></div><div class="skname" id="hpName">이름</div><div class="sknote" id="skNote"></div></div>
+    <div class="doc cl pad"><div class="cap">나의 모습<span>끌어서 돌려 보기 · 장신구는 게임에서 /장신구</span></div><div class="skinbox" id="skinbox"><div class="skstage"><div class="sk3d" id="sk3d"></div></div><div class="skname" id="hpName">이름</div><div class="sknote" id="skNote"></div></div>
       <div class="cap" style="margin-top:14px">단축키<span>게임 안에서</span></div><div class="keys" id="keysBox"></div><div class="cap4">바꾸기: 설정 → 조작 → 키 지정 → 아시아 워</div></div>
   </div>
 </section>
@@ -1241,11 +1241,12 @@ document.querySelectorAll("#autoSeg .bg").forEach(b=>b.onclick=()=>setSeg("auto"
 function fitVert(el,name,big,len){const n=[...name].length;el.textContent=name||"이름";el.style.fontSize=(n<=3?big:n<=4?big*.85:n<=6?big*.66:big*.5)+"px";el.style.letterSpacing=n<=4?".22em":".08em"}
 function hopae(){const n=(window.ACC_NAME||"").trim();$("hpName").textContent=n||"로그인하면 내 모습이 보여요";$("hpName").style.fontSize=n?"17px":"13px";loadSkin()}   // 2.0.3 호패 대신 스킨 + 닉네임
 // ---------------- 2.0.3 나의 모습: 스킨을 상자 여섯 개 (머리 · 몸 · 팔 둘 · 다리 둘) + 겉옷 층으로 CSS 3D 로 그림
-let skinURL="",skinModel="classic",skinFor=null,skYaw=-28,skDrag=null,skT0=performance.now();
+let accData=null,skinURL="",skinModel="classic",skinFor=null,skYaw=-28,skDrag=null,skT0=performance.now();
 async function loadSkin(){
   const who=(window.ACC_NAME||"").trim(); if(who===skinFor)return; skinFor=who;
   if(!who){skinURL="";buildSkin();return}
   try{const r=await fetch("/api/skin?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;skinModel=r.headers.get("X-Skin-Model")||"classic";const b=await r.blob();skinURL=URL.createObjectURL(b)}catch(e){skinURL=""}
+  try{accData=await(await fetch("/api/acc",{cache:"no-store"})).json()}catch(e){accData=null}
   buildSkin();
 }
 function skinTall(cb){if(!skinURL){cb(64);return}const im=new Image();im.onload=()=>cb(im.naturalHeight>=64?64:32);im.onerror=()=>cb(64);im.src=skinURL}
@@ -1264,7 +1265,28 @@ function buildSkin(){
       if(ou>=0&&!(old&&nm!=="head")){const o=document.createElement("div");o.className="pt";o.style.cssText=`width:${w*S}px;height:${h*S}px;left:0;top:0;transform:scale3d(${(w+1)/w},${(h+1)/h},${(d+1)/d})`;cube(o,ou,ov,w,h,d,S,H,0);part.appendChild(o)}
       box.appendChild(part);
     }
+    addAcc(box,S);
   });
+}
+// 2.0.3 장신구: 서버 모형의 상자 (모형 단위 = 스킨 1픽셀) 를 머리 · 몸에 붙임. 모형 +x = 플레이어 오른쪽 (보는 쪽 왼쪽), +z = 앞
+function addAcc(box,S){
+  const d=accData; if(!d||!d.boxes||!d.worn)return;
+  for(const [slot,id] of Object.entries(d.worn)){
+    const def=d.boxes[id]; if(!def)continue;
+    const part=box.querySelector(`[data-nm="${slot==="head"?"head":"body"}"]`); if(!part)continue;
+    const pw=parseFloat(part.style.width),ph=parseFloat(part.style.height), cy0=slot==="head"?12:2;
+    for(const b of def.boxes){
+      const [x0,y0,z0,x1,y1,z1,col,ang,axis,tint]=b, w=(x1-x0)*S,h=(y1-y0)*S,dd=(z1-z0)*S;
+      const cx=-((x0+x1)/2-8)*S, cy=-((y0+y1)/2-cy0)*S, cz=((z0+z1)/2-8)*S;
+      const el=document.createElement("div");el.className="pt";
+      el.style.cssText=`width:${w}px;height:${h}px;left:${pw/2+cx-w/2}px;top:${ph/2+cy-h/2}px;transform:translateZ(${cz}px)${ang?` rotate${axis==="z"?"Z":axis==="x"?"X":"Y"}(${axis==="z"?ang:-ang}deg)`:""}`;
+      const c=tint&&d.color?d.color:col;
+      const F=[[w,dd,`rotateX(90deg) translateZ(${h/2}px)`,1.12],[w,dd,`rotateX(-90deg) translateZ(${h/2}px)`,.7],[dd,h,`rotateY(-90deg) translateZ(${w/2}px)`,.85],
+        [w,h,`translateZ(${dd/2}px)`,1],[dd,h,`rotateY(90deg) translateZ(${w/2}px)`,.85],[w,h,`rotateY(180deg) translateZ(${dd/2}px)`,.92]];
+      for(const [fw,fh,tf,k] of F){const f=document.createElement("div");f.className="fc";f.style.cssText=`width:${fw}px;height:${fh}px;left:${(w-fw)/2}px;top:${(h-fh)/2}px;transform:${tf};background:${c};filter:brightness(${k})`;el.appendChild(f)}
+      part.appendChild(el);
+    }
+  }
 }
 function cube(el,u,v,w,h,d,S,H,base){
   // 마인크래프트 스킨 상자 펼침: 위 (u+d,v) · 아래 (u+d+w,v) · 오른쪽 (u,v+d) · 앞 (u+d,v+d) · 왼쪽 (u+d+w,v+d) · 뒤 (u+2d+w,v+d)

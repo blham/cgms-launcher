@@ -101,3 +101,34 @@ func handleSkin(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Skin-Model", model)
 	_, _ = w.Write(b)
 }
+
+// 2.0.3 장신구: 서버의 /launcher/acc.json (차고 있는 것 · 세력 색) + acc_boxes.json (모양) 을 합쳐 줌
+var (
+	accBoxes   json.RawMessage
+	accBoxesAt time.Time
+)
+
+func handleAcc(w http.ResponseWriter, r *http.Request) {
+	out := map[string]any{"worn": map[string]string{}}
+	a := currentAccount()
+	if a != nil {
+		var mine map[string]any
+		if err := getJSON(filesBase()+"/launcher/acc.json?u="+a.UUID, &mine); err == nil {
+			for k, v := range mine {
+				out[k] = v
+			}
+		}
+	}
+	skinMu.Lock()
+	if accBoxes == nil || time.Since(accBoxesAt) > 30*time.Minute {
+		var raw json.RawMessage
+		if err := getJSON(filesBase()+"/launcher/acc_boxes.json", &raw); err == nil {
+			accBoxes, accBoxesAt = raw, time.Now()
+		}
+	}
+	out["boxes"] = accBoxes
+	skinMu.Unlock()
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_ = json.NewEncoder(w).Encode(out)
+}

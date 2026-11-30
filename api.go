@@ -153,6 +153,7 @@ func registerAPI(mux *http.ServeMux) {
 		writeJSON(w, map[string]bool{"opened": true})
 	}))
 	mux.HandleFunc("/api/skin", handleSkin) // 2.0.3 내 모습 (스킨)
+	mux.HandleFunc("/api/acc", handleAcc)   // 2.0.3 장신구
 	mux.HandleFunc("/api/discord/status", func(w http.ResponseWriter, r *http.Request) {
 		s := getCfg().DiscordS
 		var out map[string]any
