@@ -379,6 +379,8 @@ canvas#fib{position:absolute;inset:0}
 #rname{font:700 18px var(--serif);padding:6px 4px;border:0;border-bottom:2px solid var(--godong);background:transparent;width:230px;outline:none;color:var(--meok)}
 #rname:focus{border-bottom-color:var(--sel)}
 .acts{display:flex;align-items:center;gap:14px;margin-top:18px}
+.acts>.bp,.acts>.bs{flex:none;white-space:nowrap}   /* 2.0.2 옆 글이 길어도 버튼이 눌려 세로로 서지 않게 */
+#saved.bad{white-space:normal;min-width:0;flex:1 1 auto}
 #saved{font:800 14px var(--serif);color:var(--ju);border:2px solid var(--ju);padding:5px 12px;transform:rotate(-4deg) scale(1.6);opacity:0;transition:none;box-shadow:inset 0 0 0 2px var(--ji2),inset 0 0 0 3px rgba(152,45,37,.5)}
 #saved.show{animation:stampIn .5s ease-out forwards}
 #saved.bad{color:var(--juH);border-color:var(--juH);font:600 12.5px var(--sans);transform:none}
@@ -1231,7 +1233,7 @@ $("gateName").addEventListener("input",()=>{const v=$("gateName").value.trim();f
 // ---------------- 버튼
 $("play").onclick=async()=>{$("play").classList.remove("stamp");void $("play").offsetWidth;$("play").classList.add("stamp");$("play").disabled=true;await post("/api/play");tick()};
 $("disc").onclick=()=>post("/api/open",{url:discordUrl});
-$("save").onclick=async()=>{const r=await post("/api/config",{memoryMB:+$("mem").value,autoJoin:$("auto").value==="1",realName:$("rname").value.trim()});filled=false;tick();
+$("save").onclick=async()=>{const r=await post("/api/config",{memoryMB:+$("mem").value,autoJoin:$("auto").value==="1"});   /* 2.0.2 이름 칸은 2.0.0 에서 숨김: 보내지 않음 */filled=false;tick();
   const s=$("saved");s.className="";void s.offsetWidth;s.textContent=r.error?r.error:"저장했어요";s.className=r.error?"bad show":"show";clearTimeout(s._t);s._t=setTimeout(()=>{s.className=""},r.error?4000:2600)};
 async function gateSave(){const r=await post("/api/config",{realName:$("gateName").value.trim()});if(r.error){$("gateErr").textContent=r.error;return}$("gateErr").textContent="";filled=false;tick()}
 // 1.7.4 이용약관 동의 (런처가 web/terms.html 을 보여 줌, 동의는 런처 설정에 저장)

@@ -229,7 +229,8 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		if in.RealName != nil {
 			n := strings.TrimSpace(*in.RealName)
-			if !realNameRe.MatchString(n) {
+			if n == "" { // 2.0.2 이름은 이제 안 받음 (빈 값이면 그냥 넘어감)
+			} else if !realNameRe.MatchString(n) {
 				cfgMu.Unlock()
 				writeJSON(w, map[string]string{"error": "이름은 한글 2~10글자로 적어 주세요 (띄어쓰기·영문·숫자·기호 없이)."})
 				return
