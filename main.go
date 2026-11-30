@@ -180,7 +180,7 @@ func openFolder(dir string) error {
 	default:
 		c = exec.Command("xdg-open", dir)
 	}
-	hideWindow(c)
+	// 2.0.2 hideWindow 를 쓰면 탐색기 창도 숨겨진 채로 떠서 안 보였음 (열린다고만 나옴)
 	if err := c.Start(); err != nil {
 		return err
 	}
