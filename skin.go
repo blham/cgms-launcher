@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -36,35 +37,12 @@ func fetchSkin() (string, error) {
 	}
 	_ = ensureFreshToken()
 	a = currentAccount()
-	req, _ := http.NewRequest("GET", "https://api.minecraftservices.com/minecraft/profile", nil)
-	req.Header.Set("Authorization", "Bearer "+a.McToken)
-	resp, err := httpc.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	var prof struct {
-		Skins []struct {
-			State   string `json:"state"`
-			URL     string `json:"url"`
-			Variant string `json:"variant"`
-		} `json:"skins"`
-	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&prof); err != nil {
-		return "", err
-	}
-	url, model := "", "classic"
-	for _, s := range prof.Skins {
-		if s.State == "ACTIVE" || url == "" {
-			url = s.URL
-			if strings.EqualFold(s.Variant, "SLIM") {
-				model = "slim"
-			} else {
-				model = "classic"
-			}
-		}
+	url, model := profileSkin(a.McToken)
+	if url == "" {
+		url, model = publicSkin(a.UUID) // 2.0.4 로그인 토큰으로 못 받으면 공개 프로필 (세션 서버) 에서
 	}
 	if url == "" || !strings.HasPrefix(url, "http") {
+		logger.Printf("내 모습: 스킨 주소를 못 찾음")
 		return "", os.ErrNotExist
 	}
 	url = strings.Replace(url, "http://", "https://", 1)
@@ -75,6 +53,7 @@ func fetchSkin() (string, error) {
 	defer r2.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(r2.Body, 1<<20))
 	if err != nil || r2.StatusCode != 200 || len(b) < 8 || string(b[1:4]) != "PNG" {
+		logger.Printf("내 모습: 스킨 그림을 못 받음 (%d)", r2.StatusCode)
 		return "", os.ErrNotExist
 	}
 	if err := os.WriteFile(skinPath(), b, 0o644); err != nil {
@@ -131,4 +110,92 @@ func handleAcc(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_ = json.NewEncoder(w).Encode(out)
+}
+
+// 로그인 토큰으로 내 프로필의 스킨 (ACTIVE)
+func profileSkin(tok string) (string, string) {
+	req, _ := http.NewRequest("GET", "https://api.minecraftservices.com/minecraft/profile", nil)
+	req.Header.Set("Authorization", "Bearer "+tok)
+	resp, err := httpc.Do(req)
+	if err != nil {
+		logger.Printf("내 모습: 프로필 요청 실패: %v", err)
+		return "", ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		logger.Printf("내 모습: 프로필 응답 %d", resp.StatusCode)
+		return "", ""
+	}
+	var prof struct {
+		Skins []struct {
+			State   string `json:"state"`
+			URL     string `json:"url"`
+			Variant string `json:"variant"`
+		} `json:"skins"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&prof); err != nil {
+		return "", ""
+	}
+	url, model := "", "classic"
+	for _, s := range prof.Skins {
+		if s.State == "ACTIVE" || url == "" {
+			url = s.URL
+			model = "classic"
+			if strings.EqualFold(s.Variant, "SLIM") {
+				model = "slim"
+			}
+		}
+	}
+	return url, model
+}
+
+// 2.0.4 세션 서버의 공개 프로필 (토큰 필요 없음): textures 값 (base64 JSON) 안의 SKIN 주소
+func publicSkin(uuid string) (string, string) {
+	id := strings.ReplaceAll(uuid, "-", "")
+	if id == "" {
+		return "", ""
+	}
+	resp, err := httpc.Get("https://sessionserver.mojang.com/session/minecraft/profile/" + id)
+	if err != nil {
+		logger.Printf("내 모습: 공개 프로필 요청 실패: %v", err)
+		return "", ""
+	}
+	defer resp.Body.Close()
+	var p struct {
+		Properties []struct {
+			Name  string `json:"name"`
+			Value string `json:"value"`
+		} `json:"properties"`
+	}
+	if resp.StatusCode != 200 || json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&p) != nil {
+		logger.Printf("내 모습: 공개 프로필 응답 %d", resp.StatusCode)
+		return "", ""
+	}
+	for _, pr := range p.Properties {
+		if pr.Name != "textures" {
+			continue
+		}
+		raw, err := base64.StdEncoding.DecodeString(pr.Value)
+		if err != nil {
+			continue
+		}
+		var t struct {
+			Textures struct {
+				Skin struct {
+					URL      string `json:"url"`
+					Metadata struct {
+						Model string `json:"model"`
+					} `json:"metadata"`
+				} `json:"SKIN"`
+			} `json:"textures"`
+		}
+		if json.Unmarshal(raw, &t) == nil && t.Textures.Skin.URL != "" {
+			m := "classic"
+			if t.Textures.Skin.Metadata.Model == "slim" {
+				m = "slim"
+			}
+			return t.Textures.Skin.URL, m
+		}
+	}
+	return "", ""
 }

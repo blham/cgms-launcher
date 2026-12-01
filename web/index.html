@@ -1304,7 +1304,7 @@ function cube(el,u,v,w,h,d,S,H,base){
 function skinTick(now){
   const box=$("sk3d"); if(box){
     const t=(now-skT0)/1000, sway=skDrag?0:Math.sin(t*0.6)*10;
-    box.style.transform=`translateX(${-8*6}px) rotateX(-8deg) rotateY(${skYaw+sway}deg)`;
+    box.style.transform=`rotateX(-8deg) rotateY(${skYaw+sway}deg)`;
     for(const p of box.children){const sw=+p.dataset.sw;if(!sw)continue;p.style.transform=`rotateX(${Math.sin(t*2.2)*14*sw}deg)`}
     const hd=box.querySelector('[data-nm="head"]'); if(hd) hd.style.transform=`rotateY(${Math.sin(t*0.9)*8}deg) rotateX(${Math.sin(t*0.7)*4}deg)`;
   }
