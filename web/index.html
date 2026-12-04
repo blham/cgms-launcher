@@ -468,11 +468,11 @@ canvas#fib{position:absolute;inset:0}
 
 <!-- ================= 홈 ================= -->
 <div id="home">
-  <div id="logo"><div id="sname">아시아 <em>워</em></div><div class="s">해 가 진 땅 · 한반도 국가전쟁</div></div>
+  <div id="logo"><div id="sname">아시아 <em>워</em></div><div class="s">한반도 국가전쟁 · 성을 차지하라</div></div>
   <div id="season" hidden></div>
   <div id="acct"></div>
   <div class="screen"><div class="pan"><div class="in" style="background-position:0 0"></div></div><div class="pan"><div class="in" style="background-position:-142px 0"></div></div><div class="pan"><div class="in" style="background-position:-284px 0"></div></div><div class="pan"><div class="in" style="background-position:-426px 0"></div></div></div>
-  <div id="capline">흩어진 성들을 하나로 묶는 자가 나타나면, 삼족오가 해를 물고 돌아오리라</div>
+  <div id="capline">성을 오래 쥔 세력이 시즌을 가져간다</div>
   <div id="launch">
     <button id="play" disabled><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><b>출정</b><small id="playTxt">게임 시작</small></button>
     <div id="lst">
@@ -892,7 +892,7 @@ function warTick(){
   if(!w){$("tCap").firstChild.textContent="탈취 시간";$("tNum").innerHTML="--<em>:</em>--<em>:</em>--";$("tSub").textContent=sea||"서버 정보를 기다리는 중";return}
   if(w.active){$("tCap").firstChild.textContent="탈취 진행 중";$("tNum").classList.add("live");$("tNum").innerHTML=w.left>0?hms(w.left-el):"진행 중";$("tSub").textContent="성문을 부수고 깃발을 바꿔 다세요"+(sea?" · "+sea:"");return}
   $("tNum").classList.remove("live");
-  if(w.until>0){$("tCap").firstChild.textContent="탈취 개전까지";$("tNum").innerHTML=hms(w.until-el);$("tSub").textContent="해가 지면 성문이 열립니다"+(sea?" · "+sea:"")}
+  if(w.until>0){$("tCap").firstChild.textContent="탈취 개전까지";$("tNum").innerHTML=hms(w.until-el);$("tSub").textContent="성문이 열리면 탈취 시작"+(sea?" · "+sea:"")}
   else {$("tCap").firstChild.textContent="탈취 시간";$("tNum").innerHTML="쉬는 중";$("tSub").textContent=(win&&win.length?"오늘 탈취는 끝났어요":"탈취 시간표가 없어요")+(sea?" · "+sea:"")}
 }
 setInterval(()=>{if(info)warTick()},1000);
