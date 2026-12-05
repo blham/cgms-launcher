@@ -12,7 +12,7 @@
 @font-face{font-family:"KWSerif";src:url(/serif900.woff2) format("woff2");font-weight:850 950;font-display:block}
 :root{--cheong:#174E45;--sel:#17584C;--cheong2:#24695d;--ju:#982D25;--juH:#B83C2E;--juA:#702019;--off:#B9AA8D;--offT:#E9DFC9;--geum:#C5A04D;--geum2:#e0c27a;
  --ji:#E8D9B8;--ji2:#efe3c7;--ji3:#f5ecd8;--godong:#49301F;--wood:#3a2414;--meok:#211a14;--mu:#6a5236;--mu2:#7a6444;--line:rgba(73,48,31,.18);--ok:#2f7a4f;
- --serif:"KWSerif","Noto Serif KR","Nanum Myeongjo",serif;--sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+ --serif:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;--sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#d9c8a2;color-scheme:light}
@@ -131,7 +131,7 @@ canvas#fib{position:absolute;inset:0}
 #play:disabled{background:radial-gradient(120% 120% at 30% 25%,#c9bc9f,var(--off) 60%,#9c8e72);color:var(--offT);box-shadow:0 2px 0 #8c7f64,0 6px 0 #7c705a,0 12px 20px rgba(80,60,30,.2)}
 #play:disabled i{border-color:#d6caaf}
 #play.stamp{animation:press .45s ease-out}
-@keyframes press{0%{transform:rotate(-2.5deg) translateY(-14px) scale(1.06)}55%{transform:rotate(-2.5deg) translateY(4px) scale(.97)}100%{transform:rotate(-2.5deg)}}
+@keyframes press{0%{transform:translateY(-6px) scale(1.02)}55%{transform:translateY(3px) scale(.99)}100%{transform:none}}
 #lst{flex:1;min-width:0;padding-top:6px}
 #addrRow{font:600 15px var(--sans);color:#4a3a24;display:flex;align-items:center;gap:8px}
 #dot{width:10px;height:10px;border-radius:50%;background:#9a8a6c;flex:none}
@@ -189,6 +189,72 @@ canvas#fib{position:absolute;inset:0}
 .nm .em{width:24px;height:24px}.nm .em svg{width:16px;height:16px}
 #natMini .tot{margin-top:auto;font:500 12px var(--sans);color:var(--mu2);display:flex;justify-content:space-between;padding-top:6px}
 #nCard{top:516px;height:204px;padding:13px 18px 8px}
+
+
+/* ---------- 2.0.7 홈 다시 놓기: 왼쪽 끝선 146 · 위 80 · 아래 720 / 오른쪽 카드 세 장 같은 간격 ---------- */
+#logo{left:143px;top:80px}
+.screen{left:146px;top:186px;width:568px;height:304px}
+.pan{padding:9px}
+.pan:before,.pan:after{display:none}
+.pan .in{background:none}
+.pan .in:after{display:none}
+.pan .in img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 50%;image-rendering:pixelated}
+#capline{top:504px}
+#lst{position:absolute;left:146px;top:528px;width:568px;padding:0}
+#addrRow,#who,#stat,#lst .bar,#dcRow{display:none!important}
+#lst .err{margin-top:0}
+#motd,#hours{margin:0;text-align:center}
+#launch{left:146px;top:586px;width:568px;flex-direction:column;gap:14px}
+#steps{height:24px;align-self:stretch;display:flex;align-items:center;font:600 13.5px var(--sans);color:#5a4428}
+#steps .st{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#steps .st i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--sans);color:#fff;background:#b9ad98;font-style:normal}
+#steps .st.done i{background:#2f7d3a}#steps .st.cur{font-weight:800;color:#49301F}
+#steps .st:not(.done):not(.cur){opacity:.45}
+#steps .ln{flex:1;height:2px;margin:0 10px;background:rgba(73,48,31,.2)}#steps .ln.done{background:#2f7d3a}
+#steps .stat{display:flex;align-items:center;width:100%}
+#steps .stat b{width:9px;height:9px;border-radius:50%;background:#b9ad98;margin-right:8px}
+#steps .stat b.on{background:#3fae5a;box-shadow:0 0 0 3px rgba(63,174,90,.2)}
+#steps .stat span{margin-left:auto}
+#play{width:568px;height:96px;transform:none;flex-direction:row;justify-content:flex-start;padding:0 30px;gap:20px;border-radius:10px;overflow:hidden;
+ background:radial-gradient(140% 160% at 25% 20%,var(--c1),var(--c2) 55%,var(--c3));box-shadow:0 2px 0 var(--c3),0 6px 0 var(--c3),0 14px 22px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.2);
+ --c1:#c0493c;--c2:#982d25;--c3:#4a120e}
+#play.k1{--c1:#2f7d79;--c2:#1d5652;--c3:#0c2826}#play.k2{--c1:#8a6a45;--c2:#634729;--c3:#2e1f0f}#play.k3{--c1:#7a84ff;--c2:#5865F2;--c3:#272e85}
+#play.k4{--c1:#8f7a5c;--c2:#7a6850;--c3:#5e4a22}
+#play:before{inset:7px;border-radius:5px}#play:after{inset:11px;border-radius:4px}
+#play:hover:not(:disabled){transform:translateY(-2px)}
+#play:active:not(:disabled){transform:translateY(3px)}
+#play:disabled{background:radial-gradient(140% 160% at 25% 20%,#c9bc9f,var(--off) 60%,#9c8e72)}
+#play.k4:disabled{background:radial-gradient(140% 160% at 25% 20%,#8f7a5c,#7a6850 60%,#5e4a22);color:#FFF0D0}
+#pFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#d4a63a,#b8892a);transition:width .4s;z-index:0}
+#pIco{position:relative;z-index:3;flex:none;display:flex}#pIco:empty{display:none}
+#pIco svg{width:42px;height:42px;fill:#FFF0D0}
+#pTx{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#play #pTx b{font:800 26px/1.15 var(--sans);letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#play.go #pTx b{font-size:34px;letter-spacing:.2em}
+#play #pTx small{margin-top:4px;font:600 13.5px/1.35 var(--sans);letter-spacing:0;max-width:440px;text-align:left;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bigDonate{display:none}
+#updBtn{left:auto;right:46px;top:36px}
+.ri.more{display:none}
+#moreMenu{position:absolute;left:104px;z-index:60;background:#fff8ee;border:1px solid rgba(73,48,31,.3);border-radius:8px;box-shadow:0 10px 24px rgba(40,20,10,.25);padding:6px;display:flex;flex-direction:column;min-width:120px}
+#moreMenu[hidden]{display:none}
+#moreMenu button{font:700 14px var(--sans);color:#49301F;text-align:left;padding:9px 12px;border-radius:5px}
+#moreMenu button:hover{background:rgba(152,45,37,.1)}
+#acct{position:absolute;left:0;right:0;top:auto;bottom:64px;width:auto;height:auto;background:none!important;border:0!important;box-shadow:none!important;padding:0;flex-direction:column;gap:5px;cursor:pointer}
+#acct:before,#acct:after{display:none!important}
+#acct img{width:44px;height:44px;border:2px solid var(--geum);border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#acct .who{align-items:center;gap:0}
+#acct b{font:800 11.5px var(--sans);color:#f3e3c0;max-width:100px}
+#acct small,#acct button.lk{display:none}
+#acctMenu{position:absolute;left:104px;bottom:60px;z-index:60}
+#tCard{top:80px;height:190px;padding:18px 22px}
+#tCard #sun{order:2;margin-left:auto}
+#tWin{display:none}
+#tNum{font:800 56px/1.05 var(--sans);margin-top:8px}
+#tSub{font:600 14px var(--sans);margin-top:12px}
+#nCard{top:286px;height:210px;padding:18px 22px}
+#homeFeed .rep p{font:700 16px/1.45 var(--sans)}
+#mCard{top:512px;height:208px;padding:18px 22px}
+#miniWrap{width:74px;height:150px}
 
 /* ---------- 덮개 화면 (각 창) ---------- */
 .ov{position:absolute;left:146px;top:84px;right:40px;bottom:20px;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .22s,transform .25s;display:flex;flex-direction:column}
@@ -456,12 +522,13 @@ canvas#fib{position:absolute;inset:0}
 
 <aside class="side"><nav id="rail">
   <button class="ri on" id="homeRi" data-home><span class="md"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></span><span>홈</span></button>
-  <button class="ri" data-ov="guide"><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h11a3 3 0 0 1 3 3v17H7a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2m0 2v13.2c.3-.1.6-.2 1-.2h11V5a1 1 0 0 0-1-1zm1 15a1 1 0 0 0 0 2h11v-2zM8 7h8v2H8zm0 4h6v2H8z"/></svg></span><span>안내</span></button>
+  <button class="ri more" data-ov="guide"><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h11a3 3 0 0 1 3 3v17H7a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2m0 2v13.2c.3-.1.6-.2 1-.2h11V5a1 1 0 0 0-1-1zm1 15a1 1 0 0 0 0 2h11v-2zM8 7h8v2H8zm0 4h6v2H8z"/></svg></span><span>안내</span></button>
   <button class="ri" data-ov="map"><span class="md"><svg viewBox="0 0 24 24"><path d="M15 5.1 9 3 3 5.2v15.7l6-2.1 6 2.1 6-2.2V3zM10 5.4l4 1.4v11.8l-4-1.4zM5 6.6l3-1v11.8l-3 1zm11 11.8V6.6l3-1v11.8z"/></svg></span><span>지도</span></button>
-  <button class="ri" data-ov="players"><span class="md"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7.5.5a3.5 3.5 0 1 0-1.2-6.8 6 6 0 0 1 0 6.6c.4.1.8.2 1.2.2M9 13c-3.3 0-7 1.6-7 4.5V20h14v-2.5C16 14.6 12.3 13 9 13m8.1.1c1.6.8 2.9 2.2 2.9 4.4V20h2v-2.5c0-2.1-2.4-3.8-4.9-4.4"/></svg></span><span>접속자</span></button>
+  <button class="ri more" data-ov="players"><span class="md"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7.5.5a3.5 3.5 0 1 0-1.2-6.8 6 6 0 0 1 0 6.6c.4.1.8.2 1.2.2M9 13c-3.3 0-7 1.6-7 4.5V20h14v-2.5C16 14.6 12.3 13 9 13m8.1.1c1.6.8 2.9 2.2 2.9 4.4V20h2v-2.5c0-2.1-2.4-3.8-4.9-4.4"/></svg></span><span>접속자</span></button>
   <button class="ri" data-ov="news" id="newsRi"><span class="md"><svg viewBox="0 0 24 24"><path d="M4 4h13v3h3v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2 2v12h10V6zM8 8h6v2H8zm0 4h6v2H8z"/></svg></span><span>소식</span></button>
-  <button class="ri" data-ov="donate"><span class="md"><svg viewBox="0 0 24 24"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></span><span>후원</span></button>
+  <button class="ri more" data-ov="donate"><span class="md"><svg viewBox="0 0 24 24"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></span><span>후원</span></button>
   <button class="ri" data-ov="mods"><span class="md"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5"/></svg></span><span>모드</span></button>
+  <button class="ri" id="moreRi"><span class="md"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><span>더보기</span></button>
   <button class="ri" data-ov="settings"><span class="md"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></svg></span><span>설정</span></button>
   <button class="ri dc" id="disc" hidden><span class="md"><svg viewBox="0 0 71 55"><path d="M60 4.6A58 58 0 0 0 45.6.2l-1.8 3.7a54 54 0 0 0-16.2 0L25.8.2A58 58 0 0 0 11.3 4.6 59.6 59.6 0 0 0 .9 44.8 58.3 58.3 0 0 0 18.6 53.8l3.8-5.2a38 38 0 0 1-6-2.9l1.5-1.1a41.6 41.6 0 0 0 35.4 0l1.5 1.1a38 38 0 0 1-6 2.9l3.8 5.2a58 58 0 0 0 17.8-9A59.4 59.4 0 0 0 60 4.6ZM23.7 36.7c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Z"/></svg></span><span>디스코드</span></button>
 </nav><div id="brand"><img src="/icon.png" alt=""><span>CGMS</span></div></aside>
@@ -471,10 +538,11 @@ canvas#fib{position:absolute;inset:0}
   <div id="logo"><div id="sname">아시아 <em>워</em></div><div class="s">한반도 국가전쟁 · 성을 차지하라</div></div>
   <div id="season" hidden></div>
   <div id="acct"></div>
-  <div class="screen"><div class="pan"><div class="in" style="background-position:0 0"></div></div><div class="pan"><div class="in" style="background-position:-142px 0"></div></div><div class="pan"><div class="in" style="background-position:-284px 0"></div></div><div class="pan"><div class="in" style="background-position:-426px 0"></div></div></div>
+  <div class="screen"><div class="pan"><div class="in"><img src="/painting.png" alt=""></div></div></div>
   <div id="capline">성을 오래 쥔 세력이 시즌을 가져간다</div>
   <div id="launch">
-    <button id="play" disabled><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><b>출정</b><small id="playTxt">게임 시작</small></button>
+    <div id="steps"></div>
+    <button id="play" disabled><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><span id="pFill"></span><span id="pIco"></span><span id="pTx"><b id="pTitle">출정</b><small id="playTxt">게임 시작</small></span></button>
     <div id="lst">
       <div id="addrRow"><b id="dot"></b><span id="addr">서버 확인 중</span></div>
       <div id="who"><span id="cnt">-</span><span id="cntmax"></span></div>
@@ -493,7 +561,7 @@ canvas#fib{position:absolute;inset:0}
     <div class="tx"><div class="cap" id="tCap">탈취 개전까지</div><div id="tNum">--<em>:</em>--<em>:</em>--</div><div id="tSub">&nbsp;</div></div><div id="tWin"></div></div>
   <div class="doc cl rc" id="mCard"><div id="miniWrap" data-ov="map"><canvas id="miniCv" width="276" height="552"></canvas><canvas id="miniOld" width="276" height="552"></canvas><div id="miniMk"></div></div>
     <div id="natMini"><div class="cap">세력 판도<span id="coreCnt"></span></div><div id="natMiniL"></div><div class="tot"><span id="natCnt"></span><a class="cap" style="margin:0;padding:0;letter-spacing:0" data-ov="map"><span style="color:var(--sel);font-weight:700;margin:0">지도 크게 보기 →</span></a></div></div></div>
-  <div class="doc cl rc" id="nCard"><div class="cap">승정원 전갈<a data-ov="news" id="newsBtn">전체 보기 <i id="ncnt" hidden>·새 공지</i></a></div><div class="rule" id="homeFeed"></div></div>
+  <div class="doc cl rc" id="nCard"><div class="cap">전쟁 소식<a data-ov="news" id="newsBtn">전체 보기 <i id="ncnt" hidden>·새 공지</i></a></div><div class="rule" id="homeFeed"></div></div>
   <div id="ver"></div>
 </div>
 
@@ -809,23 +877,20 @@ async function tick(){
   const a=s.account, key=s.direct?(a?"a:"+a.name+a.uuid:"login"):"official";
   if($("acct").dataset.k!==key){ $("acct").dataset.k=key;
     if(!s.direct) $("acct").innerHTML=`<span class="msg">공식 런처로 실행해요<br>로그인은 마인크래프트 공식 런처에서</span>`;
-    else if(a){ $("acct").innerHTML=`<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(a.uuid)}/40" data-fb="q"><div class="who"><b>${esc(a.name)}</b><small>● 로그인됨</small></div><button class="lk" id="logout">로그아웃</button>`;
-      $("logout").onclick=async()=>{await post("/api/logout");tick()}; }
-    else { $("acct").innerHTML=`<div class="who"><b>로그인 해 주세요</b><small class="no">마인크래프트 자바 에디션 계정</small></div><button class="bs" id="loginBtn" style="height:34px;padding:0 16px;font-size:14px">로그인</button>`;
-      $("loginBtn").onclick=async()=>{$("loginBtn").disabled=true;const r=await post("/api/login");if(r.url&&/^https:\/\/login\.microsoftonline\.com\//.test(r.url)){location.href=r.url;return}$("loginBtn").disabled=false;$("autherr").hidden=false;$("autherr").textContent=r.error||"로그인 화면을 열지 못했어요"}; }
+    else if(a){ $("acct").innerHTML=`<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(a.uuid)}/40" data-fb="q"><div class="who"><b>${esc(a.name)}</b></div>`; }
+    else $("acct").innerHTML="";
   }
   if(s.authError){$("autherr").hidden=false;$("autherr").textContent=s.authError} else if(a) $("autherr").hidden=true;
   const st=s.status||{}, busy=st.phase==="prepare";
-  $("play").disabled=busy||s.running||(s.direct&&!a); const hs=hoursState();
-  $("playTxt").textContent=s.running?(s.direct?"게임 실행 중":"공식 런처 여는 중"):busy?"준비 중":(hs&&!hs.open&&hs.next?"닫힘 · "+whenTxt(hs.next).replace(/^오늘 /,"")+" 열림":"게임 시작");
+  playStep(s,st,busy,a);
   $("bar").classList.toggle("on",busy||st.total>0);
   $("barv").style.width=(st.total>0?Math.min(100,Math.round(st.done*100/st.total)):(busy?8:(s.running||st.phase==="done"?100:0)))+"%";
   $("stat").textContent=(st.text||"")+(st.total>0&&busy?`  ${st.done} / ${st.total}`:"")||" ";
   $("err").hidden=!st.error; if(st.error)$("err").innerHTML=esc(st.error)+(st.logTail?`<pre>${esc(st.logTail)}</pre>`:"");
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
   if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");$("rname").value=s.config.realName||"";hopae()}
-  const needTerms=!!s.askTerms; if(needTerms)openTerms(false); else if(!termsView)$("termsGate").hidden=true;   // 1.7.4
-  if(needTerms) $("play").disabled=true;
+  const needTerms=!!s.askTerms; if(!needTerms&&!termsView)$("termsGate").hidden=true;   // 1.7.4 · 2.0.7 단계 버튼으로
+  if(needTerms&&!termsView) $("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다
   const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
   $("ver").textContent=`CGMS Launcher ${s.version}`+(s.newerLauncher?` · 새 런처 ${s.newerLauncher} 이 나왔어요`+(s.store?" (Microsoft Store 에서 업데이트)":""):"");
@@ -878,7 +943,7 @@ async function infoTick(){
   if(ns.length&&seen!==noticeKey()&&cur!=="news"){$("ncnt").hidden=false} badge();
   drawSides(); drawPlayers(); drawDonate(d.donate||{}); drawHomeNat(); warTick();
   const ev=d.events||[];
-  $("homeFeed").innerHTML=ev.length?ev.slice(0,3).map(repRow).join(""):`<div class="empty">아직 소식이 없어요. 성을 차지하거나 공격하면 여기에 올라와요.</div>`;
+  $("homeFeed").innerHTML=ev.length?ev.slice(0,1).map(repRow).join(""):`<div class="empty">아직 소식이 없어요. 성을 차지하거나 공격하면 여기에 올라와요.</div>`;
   if(first||$("mapimg").dataset.v!==d.map){ if(d.map){$("mapimg").dataset.v=d.map;$("mapimg").src="/api/map.png?v="+encodeURIComponent(d.map)} }
   else paintIfChanged();
 }
@@ -902,7 +967,7 @@ function natStats(){const cores=info.cores||[], ps=info.players||[];
   return (info.nations||[]).map(n=>({n:n.name,t:typeof n.tier==="string"?n.tier:"",p:typeof n.policy==="string"?n.policy:"",c:ncol(n.name),cores:cores.filter(x=>x.owner===n.name).length,on:ps.filter(p=>p.nation===n.name).length,dos:dos(n.name)})).sort((a,b)=>b.cores-a.cores||b.on-a.on)}
 function drawHomeNat(){const nat=natStats(),cores=info.cores||[],free=cores.filter(x=>!x.owner).length;
   $("coreCnt").textContent=`성 ${cores.length}개`; $("natCnt").textContent=`세력 ${nat.length} · 빈 성 ${free}`;
-  $("natMiniL").innerHTML=nat.length?nat.slice(0,4).map(n=>`<div class="nm">${emb(n.n,n.c)}<div><b>${esc(n.n)}</b><small>${esc(n.t||"세력")}${n.dos?` · ${n.dos}도`:""}${n.on?` · 접속 ${n.on}`:""}</small></div><em><strong>${n.cores}</strong>성</em></div>`).join(""):`<div class="empty">아직 세력이 없어요</div>`}
+  $("natMiniL").innerHTML=nat.length?nat.slice(0,3).map(n=>`<div class="nm">${emb(n.n,n.c)}<div><b>${esc(n.n)}</b><small>${esc(n.t||"세력")}${n.dos?` · ${n.dos}도`:""}${n.on?` · 접속 ${n.on}`:""}</small></div><em><strong>${n.cores}</strong>성</em></div>`).join(""):`<div class="empty">아직 세력이 없어요</div>`}
 
 // ---------------- 고지도: 서버 지형 그림(/api/map.png)에서 바다·땅을 가려 한지 위 옛 지도처럼 다시 그림. 세력 땅은 가장 가까운 성의 주인 색
 const OM={W:0,H:0,land:null,coast:null,wave:null,key:""};
@@ -1320,7 +1385,59 @@ $("keysBox").innerHTML=[["M","큰 지도"],["G","세력 핑"],["J","퀘스트 �
 $("rname").addEventListener("input",hopae);
 $("gateName").addEventListener("input",()=>{const v=$("gateName").value.trim();fitVert($("gatePrev"),v,28);$("gatePrev").classList.toggle("on",!!v)});
 // ---------------- 버튼
-$("play").onclick=async()=>{$("play").classList.remove("stamp");void $("play").offsetWidth;$("play").classList.add("stamp");$("play").disabled=true;await post("/api/play");tick()};
+// ---------------- 2.0.7 큰 버튼 하나가 지금 할 일 (로그인 → 약관 → 디스코드 → 게임 받기 → 출정)
+const ICO={1:'<path d="M3 3h8.5v8.5H3zm9.5 0H21v8.5h-8.5zM3 12.5h8.5V21H3zm9.5 0H21V21h-8.5z"/>',
+ 2:'<path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8.5 12h7v1.6h-7zm0 3.5h7v1.6h-7z"/>',
+ 3:'<path transform="scale(.33) translate(1 9)" d="M60 4.6A58 58 0 0 0 45.6.2l-1.8 3.7a54 54 0 0 0-16.2 0L25.8.2A58 58 0 0 0 11.3 4.6 59.6 59.6 0 0 0 .9 44.8 58.3 58.3 0 0 0 18.6 53.8l3.8-5.2a38 38 0 0 1-6-2.9l1.5-1.1a41.6 41.6 0 0 0 35.4 0l1.5 1.1a38 38 0 0 1-6 2.9l3.8 5.2a58 58 0 0 0 17.8-9A59.4 59.4 0 0 0 60 4.6ZM23.7 36.7c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Z"/>',
+ 4:'<path d="M11 3h2v10l3.5-3.5L18 11l-6 6-6-6 1.5-1.5L11 13zM4 19h16v2H4z"/>',
+ 5:'<path d="M5 3h2v18H5zm3 1h11l-3 4 3 4H8z"/>'};
+let pAct=null, dcNeed=false, dcWait=0, prefTried=false;
+function filesOk(){try{return localStorage.getItem("kwFilesOk")==="1"}catch(e){return false}}
+function setFilesOk(){try{localStorage.setItem("kwFilesOk","1")}catch(e){}}
+function playStep(s,st,busy,a){
+  const P=$("play"), hs=hoursState();
+  if(st.phase==="ready"||st.phase==="done"||s.running) setFilesOk();
+  if(s.direct&&a&&!busy&&!s.running&&!filesOk()&&!prefTried){prefTried=true;post("/api/prefetch")}   // 로그인하자마자 뒤에서 미리 받기
+  const done={1:!s.direct||!!a, 2:!s.askTerms&&(!s.direct||!!a), 3:!dcNeed&&(!s.direct||!!a), 4:filesOk()||!s.direct};
+  let k=5, title="출정", sub="", ico=5, dis=false, act=()=>post("/api/play");
+  const pct=st.total>0?Math.min(100,Math.round(st.done*100/st.total)):0;
+  if(s.direct&&!a){k=1;title="마이크로소프트로 로그인";sub="마인크래프트를 산 계정으로 들어가요";ico=1;act=login}
+  else if(s.askTerms){k=2;title="약관 읽고 동의하기";sub="서버 규칙을 한 번만 확인해요"+(busy?" · 그동안 게임 파일을 미리 받아요":"");ico=2;act=()=>openTerms(false)}
+  else if(dcNeed){k=3;title="디스코드 연결하기";sub=Date.now()<dcWait?"브라우저에서 승인을 마쳐 주세요 · 끝나면 알아서 넘어가요":"이 서버는 디스코드가 꼭 필요해요 · 승인 한 번";ico=3;act=dcGo}
+  else if(busy){k=4;title=st.total>0?`게임 받는 중 ${pct}%`:"게임 준비 중";sub=(st.text||"잠시만요")+(filesOk()?"":" · 처음 한 번만 받아요");ico=4;dis=true}
+  else if(s.running){title="게임 실행 중";sub="게임을 끄면 다시 누를 수 있어요";dis=true}
+  else if(!filesOk()&&s.direct){k=4;title="게임 받기";sub="처음 한 번만 받아요 · 누르면 받고 바로 시작해요";ico=4}
+  else { const w=info&&info.war, n=info?info.online:null;
+    const el=(Date.now()-infoAt)/1000, u=w&&w.until>0?Math.max(0,w.until-el):0;
+    sub=(hs&&!hs.open?"성문이 닫혀 있어요"+(hs.next?" · "+whenTxt(hs.next)+" 열림":""):w&&w.active?"지금 탈취 중이에요!":u>0?`탈취까지 ${u>=3600?Math.floor(u/3600)+"시간 ":""}${Math.floor(u%3600/60)}분`:"오늘 탈취는 끝났어요")+(s.direct?"":" · 공식 런처로 열어요")+" · Enter 로도 시작"; }
+  P.className=(k<5?"k"+k:"go")+(P.classList.contains("stamp")?" stamp":""); P.disabled=dis;
+  $("pTitle").textContent=title; $("playTxt").textContent=sub;
+  $("pIco").innerHTML=k<5?`<svg viewBox="0 0 24 24">${ICO[ico]}</svg>`:"";
+  $("pFill").style.width=(k===4&&busy?pct:0)+"%";
+  pAct=dis?null:act;
+  // 위 줄: 처음 하는 사람은 단계, 다 끝나면 성문 · 접속자
+  const all=done[1]&&done[2]&&done[3]&&done[4];
+  if(!all){const nm=["로그인","약관","디스코드","게임 받기"];let h="";
+    nm.forEach((t,i)=>{const n=i+1,ok=done[n],cur=n===k;h+=`<div class="st${ok?" done":cur?" cur":""}"><i>${ok?"✓":n}</i>${t}${n===4&&busy?` ${pct}%`:""}</div>`+(n<4?`<i class="ln${ok?" done":""}"></i>`:"")});
+    $("steps").innerHTML=h;}
+  else {const on=srvUp&&(!hs||hs.open), n=info?info.online:null;
+    $("steps").innerHTML=`<div class="stat"><b class="${on?"on":""}"></b>${esc($("addr").textContent)}<span>${n!=null?`지금 <b style="all:unset;font-weight:800;color:#49301F">${num(n)}</b>명 접속 중`:""}</span></div>`}
+}
+async function login(){const r=await post("/api/login");if(r.url&&/^https:\/\/login\.microsoftonline\.com\//.test(r.url)){location.href=r.url;return}$("autherr").hidden=false;$("autherr").textContent=r.error||"로그인 화면을 열지 못했어요"}
+async function dcGo(){dcWait=Date.now()+60000;await post("/api/discord");tick()}
+$("play").onclick=async()=>{if(!pAct)return;const go=$("play").classList.contains("go");if(go){$("play").classList.remove("stamp");void $("play").offsetWidth;$("play").classList.add("stamp");$("play").disabled=true}await pAct();tick()};
+addEventListener("keydown",e=>{if(e.key!=="Enter"||cur||!$("termsGate").hidden||/INPUT|TEXTAREA|BUTTON/.test((document.activeElement||{}).tagName||""))return;if($("play").classList.contains("go")&&!$("play").disabled)$("play").click()});
+// 더보기 (안내 · 접속자 · 후원)
+{const m=document.createElement("div");m.id="moreMenu";m.hidden=true;m.innerHTML=`<button data-ov="guide">안내</button><button data-ov="players">접속자</button><button data-ov="donate">후원</button>`;document.body.appendChild(m);
+ m.querySelectorAll("button").forEach(b=>b.onclick=()=>{m.hidden=true;openOv(b.dataset.ov)});
+ $("moreRi").onclick=e=>{e.stopPropagation();const r=$("moreRi").getBoundingClientRect();m.style.top=r.top+"px";m.hidden=!m.hidden};
+ document.addEventListener("click",e=>{if(!m.contains(e.target))m.hidden=true});}
+// 계정: 옆 메뉴 아래로, 누르면 로그아웃
+{document.querySelector(".side").insertBefore($("acct"),$("brand"));
+ const m=document.createElement("div");m.id="acctMenu";m.hidden=true;m.innerHTML=`<div id="moreMenu2" style="background:#fff8ee;border:1px solid rgba(73,48,31,.3);border-radius:8px;box-shadow:0 10px 24px rgba(40,20,10,.25);padding:6px"><button id="logout2" style="font:700 14px var(--sans);color:#49301F;padding:9px 12px">로그아웃</button></div>`;document.body.appendChild(m);
+ $("acct").onclick=e=>{if(!$("acct").querySelector("img"))return;e.stopPropagation();m.hidden=!m.hidden};
+ $("logout2").onclick=async()=>{m.hidden=true;await post("/api/logout");try{localStorage.removeItem("kwFilesOk")}catch(e){}prefTried=false;tick()};
+ document.addEventListener("click",e=>{if(!m.contains(e.target))m.hidden=true});}
 $("disc").onclick=()=>post("/api/open",{url:discordUrl});
 $("save").onclick=async()=>{const r=await post("/api/config",{memoryMB:+$("mem").value,autoJoin:$("auto").value==="1"});   /* 2.0.2 이름 칸은 2.0.0 에서 숨김: 보내지 않음 */filled=false;tick();
   const s=$("saved");s.className="";void s.offsetWidth;s.textContent=r.error?r.error:"저장했어요";s.className=r.error?"bad show":"show";clearTimeout(s._t);s._t=setTimeout(()=>{s.className=""},r.error?4000:2600)};
@@ -1362,15 +1479,15 @@ $("updBtn").onclick=async()=>{const b=$("updBtn");b.disabled=true;$("updTxt").te
 async function dcHomeStatus(){
   const a=lastState&&lastState.account; if(!lastState||!lastState.direct||!a){$("dcRow").hidden=true;return}
   let d;try{d=await(await fetch("/api/discord/status",{cache:"no-store"})).json()}catch(e){return}
-  if(d.ready===false||d.state==="error"){$("dcRow").hidden=true;return}
+  if(d.ready===false||d.state==="error"){$("dcRow").hidden=true;dcNeed=false;return}
   $("dcRow").hidden=false;
   if(d.state==="linked")dcLinked=d.name||dcLinked; else if(d.linkedName&&!dcLinked)dcLinked=d.linkedName;
-  const ok=!!dcLinked; $("dcRow").classList.toggle("ok",ok);
+  const ok=!!dcLinked; $("dcRow").classList.toggle("ok",ok); dcNeed=!ok; if(ok)dcWait=0;
   if(!$("dcHome").disabled||ok) $("dcHint").textContent=ok?"● 디스코드 연결됨"+(dcLinked?" · "+dcLinked:""):d.state==="none"?"누르면 바로 연결돼요 (로그인한 계정으로 확인)":"처음 들어오려면 디스코드 연결이 필요해요";
   if(ok)$("dcHome").disabled=false;
 }
 $("dcHome").onclick=async()=>{$("dcHome").disabled=true;await post("/api/discord");$("dcHint").textContent="브라우저에서 디스코드 승인을 마쳐 주세요";setTimeout(()=>{$("dcHome").disabled=false;dcHomeStatus()},15000)};
-setTimeout(dcHomeStatus,1500); setInterval(()=>{if(!cur)dcHomeStatus()},6000);
+setTimeout(dcHomeStatus,1500); setInterval(()=>{if(!cur)dcHomeStatus()},3000);
 $("dcLink").onclick=async()=>{await post("/api/discord");$("dcState").textContent="브라우저에서 디스코드 승인을 마쳐 주세요";setTimeout(dcStatus,8000)};
 setInterval(()=>{if(cur==="settings")dcStatus()},5000);
 $("quit").onclick=async()=>{await post("/api/quit");document.body.innerHTML='<div style="padding:44px;color:#49301F;font:16px sans-serif">런처를 껐어요. 이 창은 닫아도 돼요.</div>'};

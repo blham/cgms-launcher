@@ -684,6 +684,27 @@ func tail(path string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
+// 2.0.7 로그인하자마자 게임 파일을 뒤에서 미리 받음 (약관 · 디스코드를 하는 동안). 실행은 안 함.
+// 끝나면 phase "ready" (화면이 「출정」 으로 바뀜). 실패해도 조용히 (출정을 누르면 그때 다시 받음)
+func prefetch() {
+	if !directMode() && !packaged() {
+		return
+	}
+	if !playMu.TryLock() {
+		return
+	}
+	defer playMu.Unlock()
+	if directRunning() || busy() {
+		return
+	}
+	if _, err := prepare(); err != nil {
+		logger.Printf("미리 받기 실패: %v", err)
+		setStatus("idle", "", 0)
+		return
+	}
+	setStatus("ready", "게임 파일 준비 끝", 0)
+}
+
 // 게임 시작 버튼 (직접 실행): 토큰 확인 -> 받기·업데이트 -> 실행
 func playDirect() {
 	if !playMu.TryLock() {

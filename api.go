@@ -200,6 +200,12 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
+	mux.HandleFunc("/api/prefetch", guard(func(w http.ResponseWriter, r *http.Request) { // 2.0.7 미리 받기
+		if _, err := fetchManifest(); err == nil {
+			go prefetch()
+		}
+		writeJSON(w, map[string]bool{"ok": true})
+	}))
 	mux.HandleFunc("/api/play", guard(func(w http.ResponseWriter, r *http.Request) {
 		go play()
 		writeJSON(w, map[string]bool{"ok": true})
