@@ -215,6 +215,8 @@ canvas#fib{position:absolute;inset:0}
 #steps .stat b{width:9px;height:9px;border-radius:50%;background:#b9ad98;margin-right:8px}
 #steps .stat b.on{background:#3fae5a;box-shadow:0 0 0 3px rgba(63,174,90,.2)}
 #steps .stat span{margin-left:auto}
+#steps .stat .nw{font-style:normal;margin-left:14px;padding-left:14px;border-left:1px solid rgba(73,48,31,.25);color:#7a3b2a}
+#steps .stat .nw.on{color:#b3261e;font-weight:800}
 #play{width:568px;height:96px;transform:none;flex-direction:row;justify-content:flex-start;padding:0 30px;gap:20px;border-radius:10px;overflow:hidden;
  background:radial-gradient(140% 160% at 25% 20%,var(--c1),var(--c2) 55%,var(--c3));box-shadow:0 2px 0 var(--c3),0 6px 0 var(--c3),0 14px 22px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.2);
  --c1:#c0493c;--c2:#982d25;--c3:#4a120e}
@@ -1421,8 +1423,15 @@ function playStep(s,st,busy,a){
     nm.forEach((t,i)=>{const n=i+1,ok=done[n],cur=n===k;h+=`<div class="st${ok?" done":cur?" cur":""}"><i>${ok?"✓":n}</i>${t}${n===4&&busy?` ${pct}%`:""}</div>`+(n<4?`<i class="ln${ok?" done":""}"></i>`:"")});
     $("steps").innerHTML=h;}
   else {const on=srvUp&&(!hs||hs.open), n=info?info.online:null;
-    $("steps").innerHTML=`<div class="stat"><b class="${on?"on":""}"></b>${esc($("addr").textContent)}<span>${n!=null?`지금 <b style="all:unset;font-weight:800;color:#49301F">${num(n)}</b>명 접속 중`:""}</span></div>`}
+    $("steps").innerHTML=`<div class="stat"><b class="${on?"on":""}"></b>${esc($("addr").textContent)}${netherTxt()}<span>${n!=null?`지금 <b style="all:unset;font-weight:800;color:#49301F">${num(n)}</b>명 접속 중`:""}</span></div>`}
 }
+// 2.0.8 오늘 지옥 열리는 시간 (서버 6.4.7~)
+function netherTxt(){const nw=info&&info.nether;if(!nw)return"";
+  if(nw.later)return`<em class="nw">지옥은 2일차부터</em>`;
+  const ws=(nw.windows||[]).filter(x=>/^\d\d:\d\d-\d\d:\d\d$/.test(x)).map(x=>x.split("-"));
+  const d=new Date(),hm=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  if(nw.open){const w=ws.find(x=>hm<x[1]);return`<em class="nw on">지옥 열림${w?" · "+w[1]+" 닫힘":""}</em>`}
+  const w=ws.find(x=>hm<x[0]);return w?`<em class="nw">지옥 ${w[0]}~${w[1]}</em>`:"";}
 async function login(){const r=await post("/api/login");if(r.url&&/^https:\/\/login\.microsoftonline\.com\//.test(r.url)){location.href=r.url;return}$("autherr").hidden=false;$("autherr").textContent=r.error||"로그인 화면을 열지 못했어요"}
 async function dcGo(){dcWait=Date.now()+60000;await post("/api/discord");tick()}
 $("play").onclick=async()=>{if(!pAct)return;const go=$("play").classList.contains("go");if(go){$("play").classList.remove("stamp");void $("play").offsetWidth;$("play").classList.add("stamp");$("play").disabled=true}await pAct();tick()};
