@@ -678,10 +678,10 @@ func serversDat(name, ip string) []byte {
 	return b
 }
 
-// 2.0.9 밝기 모드(Gamma Utils)가 너무 밝게 올라가지 않게: 처음 한 번만 최대 밝기를 300% 로 (기본은 1500%).
-// 이미 본인이 바꾼 값(기본 1500 이 아닌 값)은 그대로 둠. 설정 파일은 config/gammautils.json
+// 2.0.9 밝기 모드(Gamma Utils)가 너무 밝게 올라가지 않게: 처음 한 번만 최대 밝기를 500% 로 (기본은 1500%).
+// 2.1.0 300% → 500%. 이미 본인이 바꾼 값(기본 1500 · 예전 300 이 아닌 값)은 그대로 둠. 설정 파일은 config/gammautils.json
 func gammaLimit(gd string) {
-	mark := filepath.Join(gd, ".asiawar-gamma-209")
+	mark := filepath.Join(gd, ".asiawar-gamma-210")
 	if _, err := os.Stat(mark); err == nil {
 		return
 	}
@@ -703,8 +703,8 @@ func gammaLimit(gd string) {
 	g := sub(root, "gamma")
 	lim := sub(g, "limiter")
 	setIf := func(m map[string]any, k string) {
-		if v, ok := m[k].(float64); !ok || v == 1500 {
-			m[k] = 300
+		if v, ok := m[k].(float64); !ok || v == 1500 || v == 300 {
+			m[k] = 500
 		}
 	}
 	setIf(lim, "maxGamma")
