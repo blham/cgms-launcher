@@ -613,6 +613,7 @@ func writeGameDefaults() {
 		_ = os.WriteFile(sd, serversDat("AsiaWar", serverAddr()), 0o644)
 	}
 	quietFootsteps(gd)
+	gammaLimit(gd)
 }
 
 // 1.8.5 발소리 모드(Presence Footsteps)가 너무 커서 처음 한 번만 전체 소리를 35% 로 (그 뒤 본인이 바꾼 건 그대로 둠)
@@ -675,4 +676,43 @@ func serversDat(name, ip string) []byte {
 	b = append(b, 0) // 서버 하나 끝
 	b = append(b, 0) // 루트 끝
 	return b
+}
+
+// 2.0.9 밝기 모드(Gamma Utils)가 너무 밝게 올라가지 않게: 처음 한 번만 최대 밝기를 300% 로 (기본은 1500%).
+// 이미 본인이 바꾼 값(기본 1500 이 아닌 값)은 그대로 둠. 설정 파일은 config/gammautils.json
+func gammaLimit(gd string) {
+	mark := filepath.Join(gd, ".asiawar-gamma-209")
+	if _, err := os.Stat(mark); err == nil {
+		return
+	}
+	p := filepath.Join(gd, "config", "gammautils.json")
+	root := map[string]any{}
+	if b, err := os.ReadFile(p); err == nil {
+		if json.Unmarshal(b, &root) != nil {
+			return // 읽을 수 없으면 건드리지 않음
+		}
+	}
+	sub := func(m map[string]any, k string) map[string]any {
+		if v, ok := m[k].(map[string]any); ok {
+			return v
+		}
+		v := map[string]any{}
+		m[k] = v
+		return v
+	}
+	g := sub(root, "gamma")
+	lim := sub(g, "limiter")
+	setIf := func(m map[string]any, k string) {
+		if v, ok := m[k].(float64); !ok || v == 1500 {
+			m[k] = 300
+		}
+	}
+	setIf(lim, "maxGamma")
+	setIf(g, "toggledGamma")
+	lim["limitCheck"] = true
+	b, _ := json.MarshalIndent(root, "", "  ")
+	_ = os.MkdirAll(filepath.Dir(p), 0o755)
+	if os.WriteFile(p, b, 0o644) == nil {
+		_ = os.WriteFile(mark, []byte("1"), 0o644)
+	}
 }
