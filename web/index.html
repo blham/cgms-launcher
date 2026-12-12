@@ -891,8 +891,7 @@ async function tick(){
   $("err").hidden=!st.error; if(st.error)$("err").innerHTML=esc(st.error)+(st.logTail?`<pre>${esc(st.logTail)}</pre>`:"");
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
   if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");$("rname").value=s.config.realName||"";hopae()}
-  const needTerms=!!s.askTerms; if(!needTerms&&!termsView)$("termsGate").hidden=true;   // 1.7.4 · 2.0.7 단계 버튼으로
-  if(needTerms&&!termsView) $("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다
+  const needTerms=!!s.askTerms; if(!termsView&&!(needTerms&&termsAsk))$("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다 · 2.1.1 버튼으로 연 창은 1초마다 닫지 않음
   const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
   $("ver").textContent=`CGMS Launcher ${s.version}`+(s.newerLauncher?` · 새 런처 ${s.newerLauncher} 이 나왔어요`+(s.store?" (Microsoft Store 에서 업데이트)":""):"");
@@ -1452,8 +1451,8 @@ $("save").onclick=async()=>{const r=await post("/api/config",{memoryMB:+$("mem")
   const s=$("saved");s.className="";void s.offsetWidth;s.textContent=r.error?r.error:"저장했어요";s.className=r.error?"bad show":"show";clearTimeout(s._t);s._t=setTimeout(()=>{s.className=""},r.error?4000:2600)};
 async function gateSave(){const r=await post("/api/config",{realName:$("gateName").value.trim()});if(r.error){$("gateErr").textContent=r.error;return}$("gateErr").textContent="";filled=false;tick()}
 // 1.7.4 이용약관 동의 (런처가 web/terms.html 을 보여 줌, 동의는 런처 설정에 저장)
-let termsLoaded=false, termsView=false;
-function openTerms(view){termsView=view;const g=$("termsGate");g.classList.toggle("view",view);
+let termsLoaded=false, termsView=false, termsAsk=false;   // 2.1.1 termsAsk: 동의 창을 버튼으로 열어 둔 상태
+function openTerms(view){termsView=view;termsAsk=!view;const g=$("termsGate");g.classList.toggle("view",view);
   $("tTitle").textContent=view?"이용약관과 개인정보 안내":"이용약관과 개인정보 안내에 동의해 주세요";$("tLead").hidden=view;
   if(g.hidden){g.hidden=false;}
   if(!termsLoaded){termsLoaded=true;fetch("/terms.html").then(r=>r.text()).then(t=>{$("tBody").innerHTML=t;
@@ -1461,8 +1460,8 @@ function openTerms(view){termsView=view;const g=$("termsGate");g.classList.toggl
 const treqs=[...document.querySelectorAll(".treq")];
 function tSync(){const ok=treqs.every(c=>c.checked);$("tAll").checked=ok;$("tOk").disabled=!ok}
 treqs.forEach(c=>c.onchange=tSync);$("tAll").onchange=()=>{treqs.forEach(c=>c.checked=$("tAll").checked);tSync()};
-$("tOk").onclick=async()=>{$("tOk").disabled=true;await post("/api/terms");$("termsGate").hidden=true;tick()};
-$("tClose").onclick=()=>{termsView=false;$("termsGate").hidden=true;$("termsGate").classList.remove("view")};
+$("tOk").onclick=async()=>{$("tOk").disabled=true;await post("/api/terms");termsAsk=false;$("termsGate").hidden=true;tick()};
+$("tClose").onclick=()=>{termsView=false;termsAsk=false;$("termsGate").hidden=true;$("termsGate").classList.remove("view")};
 // 2.0.0 폴더 열기
 document.querySelectorAll("[data-folder]").forEach(b=>b.onclick=async()=>{let r;try{r=await post("/api/folder",{which:b.dataset.folder})}catch(e){r=null}
   const m=$("fdMsg");m.textContent=r&&r.ok?"열었어요":(r&&r.error)||"폴더를 열지 못했어요";clearTimeout(m._t);m._t=setTimeout(()=>{m.textContent=""},4000)});
