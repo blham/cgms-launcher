@@ -357,6 +357,7 @@ func prepare() (*Prepared, error) {
 		return nil, err
 	}
 	writeGameDefaults()
+	syncPack(man)
 
 	cp = append(cp, clientJar)
 	return &Prepared{Version: ver, ClientJar: clientJar, Classpath: cp, JavaPath: javaPath, Natives: natives, LogConfig: logCfg, Manifest: man}, nil

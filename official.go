@@ -296,6 +296,7 @@ func playOfficial() {
 		return
 	}
 	writeGameDefaults()
+	syncPack(man)
 	writeAutoJoin()
 	setStatus("prepare", "공식 런처에 Asia War 프로필 만드는 중", 0)
 	if err := writeProfile(id); err != nil {
