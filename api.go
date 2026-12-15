@@ -150,6 +150,7 @@ func registerAPI(mux *http.ServeMux) {
 			}
 		}
 		openBrowser(filesBase() + "/discord/link?s=" + s)
+		discordNeedReset()
 		writeJSON(w, map[string]bool{"opened": true})
 	}))
 	mux.HandleFunc("/api/skin", handleSkin) // 2.0.3 내 모습 (스킨)
@@ -170,8 +171,21 @@ func registerAPI(mux *http.ServeMux) {
 				cfg.DiscordN = n
 			}
 			cfgMu.Unlock()
+			discordNeedReset()
 			saveConfig()
 			writeRealName()
+		}
+		// 2.1.4 서버를 새로 열면 예전 연결은 사라짐: 서버에 "이 계정이 여기서 인증이 필요한가" 물어보고, 필요하면 기억한 이름을 지움
+		if need, ok := discordNeed(); ok && out["state"] != "linked" {
+			if need {
+				cfgMu.Lock()
+				cfg.DiscordN = ""
+				cfgMu.Unlock()
+				saveConfig()
+				out["need"] = true
+			} else {
+				out["verified"] = true
+			}
 		}
 		if n := getCfg().DiscordN; n != "" { // 1.8.7 예전에 연결한 이름
 			out["linkedName"] = n

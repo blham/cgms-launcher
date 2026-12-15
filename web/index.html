@@ -161,6 +161,9 @@ canvas#fib{position:absolute;inset:0}
 #dcHint{font:600 12px/1.4 var(--sans);color:var(--mu)}
 #dcRow.ok #dcHome{display:none}
 #dcRow.ok #dcHint{color:#2f6f3a;font-weight:700}
+#dcRow.need #dcHint{color:#b3261e;font-weight:700}
+#dcRow.need #dcHome{animation:dcPulse 1.6s ease-in-out infinite}
+@keyframes dcPulse{0%,100%{box-shadow:0 2px 0 #3c45a5,0 0 0 0 rgba(88,101,242,.55)}50%{box-shadow:0 2px 0 #3c45a5,0 0 0 6px rgba(88,101,242,0)}}
 #bigDonate{position:absolute;left:150px;top:722px;display:flex;align-items:center;gap:8px;font:600 12.5px var(--sans);color:var(--mu2)}
 #bigDonate svg{width:13px;height:13px;fill:var(--ju)}
 #bigDonate:hover{color:var(--ju)}
@@ -1481,7 +1484,7 @@ $("gateOk").onclick=gateSave; $("gateName").addEventListener("keydown",e=>{if(e.
 async function dcStatus(){let d;try{d=await(await fetch("/api/discord/status",{cache:"no-store"})).json()}catch(e){return}
   const t={linked:"연결됨: "+(d.name||""),claimed:"준비됨 · 「디스코드 연결」을 눌러 승인하세요",none:(lastState&&lastState.account)?"누르면 바로 연결돼요 (로그인한 계정으로 확인)":"런처에서 로그인하면 바로 연결할 수 있어요",error:"서버에 연결하지 못했어요"}[d.state]||"";
   if(d.linkedName&&!dcLinked)dcLinked=d.linkedName;
-  $("dcState").textContent=d.ready===false?"서버장이 아직 디스코드 연결을 설정하지 않았어요":t; if(d.state==="linked")dcLinked=d.name||"";if(dcLinked&&d.state!=="linked")$("dcState").textContent="연결됨: "+dcLinked;}
+  $("dcState").textContent=d.ready===false?"서버장이 아직 디스코드 연결을 설정하지 않았어요":t; if(d.state==="linked")dcLinked=d.name||"";if(d.need&&d.state!=="linked"){dcLinked="";$("dcState").textContent="서버가 새로 열렸어요 · 「디스코드 연결」을 다시 눌러 주세요"}if(dcLinked&&d.state!=="linked")$("dcState").textContent="연결됨: "+dcLinked;}
 let dcLinked="";
 $("updBtn").onclick=async()=>{const b=$("updBtn");b.disabled=true;$("updTxt").textContent="받는 중…";
   let r; try{r=await post("/api/update")}catch(e){return} if(r&&r.error){$("updTxt").textContent=r.error;setTimeout(()=>{b.disabled=false},4000)}};
@@ -1491,9 +1494,11 @@ async function dcHomeStatus(){
   let d;try{d=await(await fetch("/api/discord/status",{cache:"no-store"})).json()}catch(e){return}
   if(d.ready===false||d.state==="error"){$("dcRow").hidden=true;dcNeed=false;return}
   $("dcRow").hidden=false;
-  if(d.state==="linked")dcLinked=d.name||dcLinked; else if(d.linkedName&&!dcLinked)dcLinked=d.linkedName;
-  const ok=!!dcLinked; $("dcRow").classList.toggle("ok",ok); dcNeed=!ok; if(ok)dcWait=0;
-  if(!$("dcHome").disabled||ok) $("dcHint").textContent=ok?"● 디스코드 연결됨"+(dcLinked?" · "+dcLinked:""):d.state==="none"?"누르면 바로 연결돼요 (로그인한 계정으로 확인)":"처음 들어오려면 디스코드 연결이 필요해요";
+  if(d.need&&d.state!=="linked")dcLinked=""; // 2.1.4 서버를 새로 열어 예전 연결이 사라짐
+  else if(d.state==="linked")dcLinked=d.name||dcLinked; else if(d.linkedName&&!dcLinked)dcLinked=d.linkedName;
+  const ok=!!dcLinked||(!!d.verified&&!d.need); $("dcRow").classList.toggle("ok",ok); $("dcRow").classList.toggle("need",!!d.need&&!ok); dcNeed=!ok; if(ok)dcWait=0;
+  $("dcHome").querySelector("span").textContent=d.need?"디스코드 인증하기":"디스코드 연결";
+  if(!$("dcHome").disabled||ok) $("dcHint").textContent=ok?"● 디스코드 연결됨"+(dcLinked?" · "+dcLinked:""):d.need?"서버가 새로 열렸어요! 들어가려면 디스코드 인증을 다시 해 주세요":d.state==="none"?"누르면 바로 연결돼요 (로그인한 계정으로 확인)":"처음 들어오려면 디스코드 연결이 필요해요";
   if(ok)$("dcHome").disabled=false;
 }
 $("dcHome").onclick=async()=>{$("dcHome").disabled=true;await post("/api/discord");$("dcHint").textContent="브라우저에서 디스코드 승인을 마쳐 주세요";setTimeout(()=>{$("dcHome").disabled=false;dcHomeStatus()},15000)};
