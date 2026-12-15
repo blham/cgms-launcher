@@ -58,18 +58,20 @@ const uiPort = 25585
 var webFS embed.FS
 
 type Config struct {
-	Host      string          `json:"host"`
-	GamePort  int             `json:"gamePort"`
-	FilesPort int             `json:"filesPort"`
-	MemoryMB  int             `json:"memoryMB"`
-	AutoJoin  bool            `json:"autoJoin"`
-	Mods      map[string]bool `json:"mods,omitempty"`           // 편의성 모드 켬/끔 (모드 id)
-	Exported  string          `json:"exported,omitempty"`       // 다른 런처용으로 마지막에 받아 간 보조 모드 버전
-	RealName  string          `json:"realName,omitempty"`       // 1.4.6 게임 속 이름(실명): 다른 사람에게 이 이름으로 보임
-	DiscordS  string          `json:"discordSession,omitempty"` // 1.4.8 디스코드 연결용 무작위 표 (서버가 디스코드 계정을 이 표에 붙임)
-	DiscordN  string          `json:"discordName,omitempty"`    // 1.8.7 연결된 디스코드 이름 (홈 화면에 「연결됨」으로)
-	Terms     string          `json:"terms,omitempty"`          // 1.7.4 동의한 이용약관 판 (1.7.5 설치할 때 한 번만 받음, 판이 바뀌어도 다시 묻지 않음)
-	ShaderSet map[string]bool `json:"shaderSet,omitempty"`      // 1.7.9 셰이더팩을 처음 받았을 때 한 번만 Iris 에 골라 둠 (그 뒤엔 본인이 고른 대로)
+	Host        string          `json:"host"`
+	GamePort    int             `json:"gamePort"`
+	FilesPort   int             `json:"filesPort"`
+	MemoryMB    int             `json:"memoryMB"`
+	AutoJoin    bool            `json:"autoJoin"`
+	Mods        map[string]bool `json:"mods,omitempty"`           // 편의성 모드 켬/끔 (모드 id)
+	Exported    string          `json:"exported,omitempty"`       // 다른 런처용으로 마지막에 받아 간 보조 모드 버전
+	RealName    string          `json:"realName,omitempty"`       // 1.4.6 게임 속 이름(실명): 다른 사람에게 이 이름으로 보임
+	DiscordS    string          `json:"discordSession,omitempty"` // 1.4.8 디스코드 연결용 무작위 표 (서버가 디스코드 계정을 이 표에 붙임)
+	DiscordN    string          `json:"discordName,omitempty"`    // 1.8.7 연결된 디스코드 이름 (홈 화면에 「연결됨」으로)
+	Terms       string          `json:"terms,omitempty"`          // 1.7.4 동의한 이용약관 판 (1.7.5 설치할 때 한 번만 받음, 판이 바뀌어도 다시 묻지 않음)
+	Perf        string          `json:"perf,omitempty"`           // 2.1.3 게임 성능 단계 (low · mid · high)
+	PerfPending bool            `json:"perfPending,omitempty"`    // 2.1.3 다음에 켤 때 그래픽 설정을 써 넣을지
+	ShaderSet   map[string]bool `json:"shaderSet,omitempty"`      // 1.7.9 셰이더팩을 처음 받았을 때 한 번만 Iris 에 골라 둠 (그 뒤엔 본인이 고른 대로)
 }
 
 // 1.7.4 이용약관·개인정보 안내 판 (web/terms.html 을 바꾸면 올릴 것)

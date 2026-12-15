@@ -210,6 +210,13 @@ func registerAPI(mux *http.ServeMux) {
 		go play()
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
+	mux.HandleFunc("/api/perf", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.3 게임 성능 세 단계
+		var in struct {
+			Level string `json:"level"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in)
+		writeJSON(w, map[string]bool{"ok": setPerf(in.Level)})
+	}))
 	mux.HandleFunc("/api/config", guard(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			MemoryMB *int    `json:"memoryMB"`

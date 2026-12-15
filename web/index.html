@@ -652,6 +652,7 @@ canvas#fib{position:absolute;inset:0}
   <div class="ph"><h2 data-ttl>설정</h2><div class="sub">이 컴퓨터에만 저장돼요</div><button class="bs back" data-close>← 홈으로</button></div>
   <div class="scols">
     <div class="doc cl" style="padding:4px 22px 18px">
+      <div class="fr"><label>게임 성능</label><div><div class="seg" id="perfSeg"><button class="bg" data-v="low">똥컴</button><button class="bg" data-v="mid">일반</button><button class="bg" data-v="high">최상급</button></div><small id="perfMsg">누르면 메모리 · 무거운 모드 · 셰이더 · 그래픽 설정을 한 번에 맞춰요 (그래픽은 다음에 켤 때). 그 뒤 게임에서 바꾼 건 그대로예요</small></div></div>
       <div class="fr"><label>메모리</label><div><div class="seg" id="memSeg"></div><small>많이 줄수록 부드럽지만, 컴퓨터 메모리의 절반을 넘기지 마세요</small><select id="mem" hidden><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div></div>
       <div class="fr" hidden><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
       <div class="fr"><label>디스코드</label><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bs navy" id="dcLink">디스코드 연결</button><span id="dcState" style="color:var(--mu);font-size:12.5px"></span></div><small>세력 역할·음성 채널이 자동으로 맞춰지고, 처음 들어올 때 입장 확인도 이걸로 해요</small></div></div>
@@ -890,7 +891,7 @@ async function tick(){
   $("stat").textContent=(st.text||"")+(st.total>0&&busy?`  ${st.done} / ${st.total}`:"")||" ";
   $("err").hidden=!st.error; if(st.error)$("err").innerHTML=esc(st.error)+(st.logTail?`<pre>${esc(st.logTail)}</pre>`:"");
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
-  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");$("rname").value=s.config.realName||"";hopae()}
+  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");perfSel(s.config.perf||"");$("rname").value=s.config.realName||"";hopae()}
   const needTerms=!!s.askTerms; if(!termsView&&!(needTerms&&termsAsk))$("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다 · 2.1.1 버튼으로 연 창은 1초마다 닫지 않음
   const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
@@ -1304,6 +1305,10 @@ $("memSeg").innerHTML=[...$("mem").options].map(o=>`<button class="bg" data-v="$
 function setSeg(id,v){$(id).value=v;document.querySelectorAll(`#${id}Seg .bg`).forEach(b=>b.classList.toggle("sel",b.dataset.v===v))}
 document.querySelectorAll("#memSeg .bg").forEach(b=>b.onclick=()=>setSeg("mem",b.dataset.v));
 document.querySelectorAll("#autoSeg .bg").forEach(b=>b.onclick=()=>setSeg("auto",b.dataset.v));
+// 2.1.3 게임 성능 세 단계: 누르면 바로 저장 (메모리 칸도 같이 바뀜)
+const PERF_MEM={low:"3072",mid:"4096",high:"6144"},PERF_TXT={low:"똥컴: 시야 6 · 셰이더 끔 · 메모리 3GB",mid:"일반: 시야 10 · 셰이더 끔 · 메모리 4GB",high:"최상급: 시야 16 · 셰이더 켬 · 메모리 6GB (컴퓨터 메모리 16GB 이상일 때)"};
+function perfSel(v){document.querySelectorAll("#perfSeg .bg").forEach(b=>b.classList.toggle("sel",b.dataset.v===v))}
+document.querySelectorAll("#perfSeg .bg").forEach(b=>b.onclick=async()=>{const v=b.dataset.v;const r=await post("/api/perf",{level:v});if(r&&r.ok){perfSel(v);setSeg("mem",PERF_MEM[v]);$("perfMsg").textContent=PERF_TXT[v]+" — 모드는 바로, 그래픽은 다음에 게임을 켤 때 바뀌어요";mods=null}});
 function fitVert(el,name,big,len){const n=[...name].length;el.textContent=name||"이름";el.style.fontSize=(n<=3?big:n<=4?big*.85:n<=6?big*.66:big*.5)+"px";el.style.letterSpacing=n<=4?".22em":".08em"}
 function hopae(){const n=(window.ACC_NAME||"").trim();$("hpName").textContent=n||"로그인하면 내 모습이 보여요";$("hpName").style.fontSize=n?"17px":"13px";loadSkin()}   // 2.0.3 호패 대신 스킨 + 닉네임
 // ---------------- 2.0.3 나의 모습: 스킨을 상자 여섯 개 (머리 · 몸 · 팔 둘 · 다리 둘) + 겉옷 층으로 CSS 3D 로 그림

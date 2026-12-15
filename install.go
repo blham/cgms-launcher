@@ -615,6 +615,7 @@ func writeGameDefaults() {
 	}
 	quietFootsteps(gd)
 	gammaLimit(gd)
+	applyPerfOptions(gd) // 2.1.3
 }
 
 // 1.8.5 발소리 모드(Presence Footsteps)가 너무 커서 처음 한 번만 전체 소리를 35% 로 (그 뒤 본인이 바꾼 건 그대로 둠)
