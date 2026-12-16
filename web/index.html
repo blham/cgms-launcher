@@ -249,13 +249,16 @@ canvas#fib{position:absolute;inset:0}
 #moreMenu[hidden]{display:none}
 #moreMenu button{font:700 14px var(--sans);color:#49301F;text-align:left;padding:9px 12px;border-radius:5px}
 #moreMenu button:hover{background:rgba(152,45,37,.1)}
-#acct{position:absolute;left:0;right:0;top:auto;bottom:64px;width:auto;height:auto;background:none!important;border:0!important;box-shadow:none!important;padding:0;flex-direction:column;gap:5px;cursor:pointer}
+/* 2.1.6 계정: 옆 메뉴 맨 아래(「설정」과 겹침) → 제목 오른쪽, 산수화 위 오른쪽 끝에 나무 판 */
+#acct{position:absolute;left:640px;top:84px;right:auto;bottom:auto;width:76px;height:76px;box-sizing:border-box;border:0!important;border-radius:3px;padding:6px 4px 5px;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;z-index:4;
+ background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.10) 3px 4px,rgba(255,255,255,.03) 4px 7px,rgba(0,0,0,.06) 7px 9px),linear-gradient(90deg,#3a2415,#4f331f 40%,#432a18)!important;box-shadow:0 4px 12px rgba(60,35,15,.3),inset 0 0 0 1px rgba(201,162,79,.35)!important}
 #acct:before,#acct:after{display:none!important}
-#acct img{width:44px;height:44px;border:2px solid var(--geum);border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-#acct .who{align-items:center;gap:0}
-#acct b{font:800 11.5px var(--sans);color:#f3e3c0;max-width:100px}
+#acct img{width:42px;height:42px;border:2px solid var(--geum);border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#acct .who{align-items:center;gap:0;flex:none;width:100%}
+#acct b{font:800 11px/1.1 var(--sans);color:#f3e3c0;max-width:68px;text-align:center}
 #acct small,#acct button.lk{display:none}
-#acctMenu{position:absolute;left:104px;bottom:60px;z-index:60}
+#acct .msg{display:none}
+#acctMenu{position:absolute;left:640px;top:166px;z-index:60}
 #tCard{top:80px;height:190px;padding:18px 22px}
 #tCard #sun{order:2;margin-left:auto}
 #tWin{display:none}
@@ -929,7 +932,7 @@ async function tick(){
   if(sv.online&&!(info&&info.hours&&hoursState()&&!hoursState().open)) $("motd").textContent=sv.motd||"";
   const a=s.account, key=s.direct?(a?"a:"+a.name+a.uuid:"login"):"official";
   if($("acct").dataset.k!==key){ $("acct").dataset.k=key;
-    if(!s.direct) $("acct").innerHTML=`<span class="msg">공식 런처로 실행해요<br>로그인은 마인크래프트 공식 런처에서</span>`;
+    if(!s.direct) $("acct").innerHTML="";   // 2.1.6 공식 런처로 실행이면 나무 판 숨김
     else if(a){ $("acct").innerHTML=`<img alt="" src="https://mc-heads.net/avatar/${encodeURIComponent(a.uuid)}/40" data-fb="q"><div class="who"><b>${esc(a.name)}</b></div>`; }
     else $("acct").innerHTML="";
   }
@@ -1509,8 +1512,8 @@ addEventListener("keydown",e=>{if(e.key!=="Enter"||cur||!$("termsGate").hidden||
 {const m=document.createElement("div");m.id="moreMenu";m.hidden=true;m.innerHTML=`<button data-ov="guide">안내</button><button data-ov="players">접속자</button><button data-ov="donate">후원</button>`;document.body.appendChild(m);
  m.querySelectorAll("button").forEach(b=>b.onclick=()=>{m.hidden=true;openOv(b.dataset.ov)});
  document.addEventListener("click",e=>{if(!m.contains(e.target))m.hidden=true});}
-// 계정: 옆 메뉴 아래로, 누르면 로그아웃
-{document.querySelector(".side").insertBefore($("acct"),$("brand"));
+// 계정: 제목 오른쪽 나무 판 (2.1.6, 예전엔 옆 메뉴 아래라 「설정」과 겹침), 누르면 로그아웃
+{
  const m=document.createElement("div");m.id="acctMenu";m.hidden=true;m.innerHTML=`<div id="moreMenu2" style="background:#fff8ee;border:1px solid rgba(73,48,31,.3);border-radius:8px;box-shadow:0 10px 24px rgba(40,20,10,.25);padding:6px"><button id="logout2" style="font:700 14px var(--sans);color:#49301F;padding:9px 12px">로그아웃</button></div>`;document.body.appendChild(m);
  $("acct").onclick=e=>{if(!$("acct").querySelector("img"))return;e.stopPropagation();m.hidden=!m.hidden};
  $("logout2").onclick=async()=>{m.hidden=true;await post("/api/logout");try{localStorage.removeItem("kwFilesOk")}catch(e){}prefTried=false;tick()};
