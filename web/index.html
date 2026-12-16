@@ -663,6 +663,7 @@ canvas#fib{position:absolute;inset:0}
       <div class="fr"><label>메모리</label><div><div class="seg" id="memSeg"></div><small>많이 줄수록 부드럽지만, 컴퓨터 메모리의 절반을 넘기지 마세요</small><select id="mem" hidden><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div></div>
       <div class="fr" hidden><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
       <div class="fr"><label>디스코드</label><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bs navy" id="dcLink">디스코드 연결</button><span id="dcState" style="color:var(--mu);font-size:12.5px"></span></div><small>세력 역할·음성 채널이 자동으로 맞춰지고, 처음 들어올 때 입장 확인도 이걸로 해요</small></div></div>
+      <div class="fr" id="alertRow"><label>전쟁 알림</label><div><div class="seg" id="alertSeg"><button class="bg" data-v="on">알림 받기</button><button class="bg" data-v="quiet">아이콘만</button><button class="bg" data-v="off">끄기</button></div><select id="alert" hidden><option value="on"></option><option value="quiet"></option><option value="off"></option></select><small>창을 닫아도 런처가 알림 칸(시계 옆)에 남아 탈취 10분 전 · 월드 보스 · 광맥을 알려 줘요. 알림을 누르면 바로 출정해요. 「끄기」 면 창을 닫을 때 런처도 꺼져요</small></div></div>
       <div class="fr"><label>켜면 바로 접속</label><div><div class="seg" id="autoSeg"><button class="bg" data-v="1">예</button><button class="bg" data-v="0">아니요</button></div><select id="auto" hidden><option value="1">예</option><option value="0">아니요</option></select></div></div>
       <div class="fr"><label>파일 열기</label><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="bg" data-folder="launcher">런처 폴더</button><button class="bg" data-folder="game">게임 폴더</button><button class="bg" data-folder="screenshots">스크린샷</button><span id="fdMsg" style="color:var(--mu);font-size:12.5px"></span></div><small>게임 폴더에는 모드 · 리소스팩 · 설정이 있어요. 서버가 넣은 모드는 지우거나 바꾸지 마세요</small></div></div>
       <div class="fr"><label>게임 파일 고치기</label><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="bg" id="repairBtn">검사하고 고치기</button><span id="repairMsg" style="color:var(--mu);font-size:12.5px"></span></div><small>게임이 안 켜지거나 이상할 때 눌러요. 마인크래프트 · 모드 · 리소스팩을 하나하나 확인해서 틀린 것만 다시 받아요 (몇 분 걸릴 수 있어요)</small></div></div>
@@ -904,7 +905,7 @@ async function tick(){
     if($("crFix"))$("crFix").onclick=async()=>{$("crFix").disabled=true;let r;try{r=await post("/api/crash/fix",{action:cr.action})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crFix").disabled=false};
     $("crSend").onclick=async()=>{$("crSend").disabled=true;let r;try{r=await post("/api/crash/send",{})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crSend").disabled=false;else $("crSend").textContent="보냈어요"}}}
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
-  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");perfSel(s.config.perf||"");$("rname").value=s.config.realName||"";hopae()}
+  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");setSeg("alert",s.alerts||"on");$("alertRow").hidden=!s.traySupported;perfSel(s.config.perf||"");$("rname").value=s.config.realName||"";hopae()}
   const needTerms=!!s.askTerms; if(!termsView&&!(needTerms&&termsAsk))$("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다 · 2.1.1 버튼으로 연 창은 1초마다 닫지 않음
   const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
@@ -1318,6 +1319,7 @@ $("memSeg").innerHTML=[...$("mem").options].map(o=>`<button class="bg" data-v="$
 function setSeg(id,v){$(id).value=v;document.querySelectorAll(`#${id}Seg .bg`).forEach(b=>b.classList.toggle("sel",b.dataset.v===v))}
 document.querySelectorAll("#memSeg .bg").forEach(b=>b.onclick=()=>setSeg("mem",b.dataset.v));
 document.querySelectorAll("#autoSeg .bg").forEach(b=>b.onclick=()=>setSeg("auto",b.dataset.v));
+document.querySelectorAll("#alertSeg .bg").forEach(b=>b.onclick=()=>setSeg("alert",b.dataset.v));
 // 2.1.3 게임 성능 세 단계: 누르면 바로 저장 (메모리 칸도 같이 바뀜)
 const PERF_MEM={low:"3072",mid:"4096",high:"6144"},PERF_TXT={low:"똥컴: 시야 6 · 셰이더 끔 · 메모리 3GB",mid:"일반: 시야 10 · 셰이더 끔 · 메모리 4GB",high:"최상급: 시야 16 · 셰이더 켬 · 메모리 6GB (컴퓨터 메모리 16GB 이상일 때)"};
 function perfSel(v){document.querySelectorAll("#perfSeg .bg").forEach(b=>b.classList.toggle("sel",b.dataset.v===v))}
@@ -1464,7 +1466,7 @@ addEventListener("keydown",e=>{if(e.key!=="Enter"||cur||!$("termsGate").hidden||
  $("logout2").onclick=async()=>{m.hidden=true;await post("/api/logout");try{localStorage.removeItem("kwFilesOk")}catch(e){}prefTried=false;tick()};
  document.addEventListener("click",e=>{if(!m.contains(e.target))m.hidden=true});}
 $("disc").onclick=()=>post("/api/open",{url:discordUrl});
-$("save").onclick=async()=>{const r=await post("/api/config",{memoryMB:+$("mem").value,autoJoin:$("auto").value==="1"});   /* 2.0.2 이름 칸은 2.0.0 에서 숨김: 보내지 않음 */filled=false;tick();
+$("save").onclick=async()=>{const r=await post("/api/config",{memoryMB:+$("mem").value,autoJoin:$("auto").value==="1",alerts:$("alert").value});   /* 2.0.2 이름 칸은 2.0.0 에서 숨김: 보내지 않음 */filled=false;tick();
   const s=$("saved");s.className="";void s.offsetWidth;s.textContent=r.error?r.error:"저장했어요";s.className=r.error?"bad show":"show";clearTimeout(s._t);s._t=setTimeout(()=>{s.className=""},r.error?4000:2600)};
 async function gateSave(){const r=await post("/api/config",{realName:$("gateName").value.trim()});if(r.error){$("gateErr").textContent=r.error;return}$("gateErr").textContent="";filled=false;tick()}
 // 1.7.4 이용약관 동의 (런처가 web/terms.html 을 보여 줌, 동의는 런처 설정에 저장)

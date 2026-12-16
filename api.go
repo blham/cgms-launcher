@@ -106,7 +106,7 @@ func registerAPI(mux *http.ServeMux) {
 		writeJSON(w, map[string]any{
 			"status": st, "server": si, "mcDir": mcDir(),
 			"direct": directMode(), "account": acc, "authError": hideHost(authError),
-			"config": c, "address": "", "version": LauncherVersion, "newerLauncher": newer,
+			"config": c, "alerts": alertMode(), "traySupported": traySupported(), "address": "", "version": LauncherVersion, "newerLauncher": newer,
 			"update":  pendingVersion(), // 1.8.8 받을 수 있는 새 런처 (화면에 업데이트 버튼)
 			"running": gameRunning(), "primary": primary, "termsVersion": TermsVersion,
 			// 1.7.5 약관 동의는 설치할 때 한 번: 윈도우는 설치 창에서, 설치 창이 없는 맥·리눅스만 처음 켤 때 한 번 물음
@@ -267,6 +267,7 @@ func registerAPI(mux *http.ServeMux) {
 			Host     *string `json:"host"`
 			AutoJoin *bool   `json:"autoJoin"`
 			RealName *string `json:"realName"`
+			Alerts   *string `json:"alerts"` // 2.1.5 전쟁 알림: on | quiet | off
 		}
 		_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in)
 		cfgMu.Lock()
@@ -285,6 +286,10 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		if in.AutoJoin != nil {
 			cfg.AutoJoin = *in.AutoJoin
+		}
+		if in.Alerts != nil {
+			on := *in.Alerts != "off"
+			cfg.Tray, cfg.NoAlerts = &on, *in.Alerts == "quiet"
 		}
 		if in.RealName != nil {
 			n := strings.TrimSpace(*in.RealName)
@@ -421,6 +426,10 @@ func registerAPI(mux *http.ServeMux) {
 				return
 			}
 			if gone && !gameRunning() && !busy() && !loginPending() {
+				if stayInTray() { // 2.1.5
+					logger.Printf("창을 닫음: 알림 칸에 남음")
+					return
+				}
 				logger.Printf("창을 닫아 끝냄")
 				quitLauncher(0)
 			}

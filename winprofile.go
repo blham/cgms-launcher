@@ -103,6 +103,7 @@ func editJSON(path string, f func(map[string]any)) {
 
 // 런처가 끝날 때: 창 프로필 정리하고 끝냄
 func quitLauncher(code int) {
+	stopTray() // 2.1.5 알림 칸 아이콘 지우기 (안 지우면 마우스를 올릴 때까지 남음)
 	winMu.Lock()
 	b := usedBrowserApp
 	winMu.Unlock()
