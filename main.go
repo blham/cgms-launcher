@@ -77,6 +77,7 @@ type Config struct {
 	PerfPending bool            `json:"perfPending,omitempty"`    // 2.1.3 다음에 켤 때 그래픽 설정을 써 넣을지
 	Tray        *bool           `json:"tray,omitempty"`           // 2.1.5 창을 닫아도 알림 칸에 남아 전쟁 알림 (없으면 켬)
 	NoAlerts    bool            `json:"noAlerts,omitempty"`       // 2.1.5 알림 칸에는 남되 알림은 안 띄움
+	PerfAuto    bool            `json:"perfAuto,omitempty"`       // 2.1.5 성능 단계를 런처가 램을 보고 골랐음 (설정에 「자동으로 골랐어요」)
 	TrayHinted  bool            `json:"trayHinted,omitempty"`     // 2.1.5 「알림 칸에 남아요」 를 한 번 알려 줬는지
 	ShaderSet   map[string]bool `json:"shaderSet,omitempty"`      // 1.7.9 셰이더팩을 처음 받았을 때 한 번만 Iris 에 골라 둠 (그 뒤엔 본인이 고른 대로)
 }
@@ -269,6 +270,7 @@ func main() {
 	go cleanupOldInstall()
 	go cleanupLegacyInstall()                                  // 1.8.1 예전 이름 설치 폴더 정리
 	go func() { time.Sleep(3 * time.Second); startAlerts() }() // 2.1.5 알림 칸 아이콘 · 전쟁 알림
+	autoPerf()                                                 // 2.1.5 성능 단계 자동
 	loadAccount()
 
 	ui := fmt.Sprintf("http://localhost:%d/", uiPort)

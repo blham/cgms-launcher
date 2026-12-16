@@ -41,7 +41,7 @@ func setPerf(level string) bool {
 		return false
 	}
 	cfgMu.Lock()
-	cfg.Perf, cfg.PerfPending, cfg.MemoryMB = level, true, l.MemoryMB
+	cfg.Perf, cfg.PerfPending, cfg.MemoryMB, cfg.PerfAuto = level, true, l.MemoryMB, false
 	if cfg.Mods == nil {
 		cfg.Mods = map[string]bool{}
 	}
@@ -92,4 +92,29 @@ func applyPerfOptions(gd string) {
 	cfgMu.Unlock()
 	saveConfig()
 	logger.Printf("게임 성능 %s 그래픽 설정을 넣었어요", c.Perf)
+}
+
+// 2.1.5 처음 켤 때 성능 단계를 아직 안 골랐으면 램을 보고 골라 둠 (8GB 이하 똥컴, 그 위는 일반. 최상급(셰이더)은 사람이 고를 때만)
+func autoPerf() {
+	cfgMu.Lock()
+	set := cfg.Perf != ""
+	cfgMu.Unlock()
+	if set {
+		return
+	}
+	ram := totalRAMMB()
+	if ram <= 0 {
+		return
+	}
+	level := "mid"
+	if ram <= 8*1024+512 {
+		level = "low"
+	}
+	if setPerf(level) {
+		cfgMu.Lock()
+		cfg.PerfAuto = true
+		cfgMu.Unlock()
+		saveConfig()
+		logger.Printf("게임 성능을 램 %dMB 에 맞춰 %s 로 골라 둠", ram, level)
+	}
 }

@@ -905,7 +905,7 @@ async function tick(){
     if($("crFix"))$("crFix").onclick=async()=>{$("crFix").disabled=true;let r;try{r=await post("/api/crash/fix",{action:cr.action})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crFix").disabled=false};
     $("crSend").onclick=async()=>{$("crSend").disabled=true;let r;try{r=await post("/api/crash/send",{})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crSend").disabled=false;else $("crSend").textContent="보냈어요"}}}
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
-  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");setSeg("alert",s.alerts||"on");$("alertRow").hidden=!s.traySupported;perfSel(s.config.perf||"");$("rname").value=s.config.realName||"";hopae()}
+  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");setSeg("alert",s.alerts||"on");$("alertRow").hidden=!s.traySupported;perfSel(s.config.perf||"");if(s.config.perfAuto&&s.config.perf)$("perfMsg").textContent="컴퓨터 램을 보고 「"+(s.config.perf==="low"?"똥컴":"일반")+"」 으로 골라 뒀어요. 바꿔도 돼요";$("rname").value=s.config.realName||"";hopae()}
   const needTerms=!!s.askTerms; if(!termsView&&!(needTerms&&termsAsk))$("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다 · 2.1.1 버튼으로 연 창은 1초마다 닫지 않음
   const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
