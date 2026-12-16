@@ -250,6 +250,20 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]string{"ok": "서버장에게 보냈어요. 고마워요!"})
 	}))
+	mux.HandleFunc("/api/me", func(w http.ResponseWriter, r *http.Request) { // 2.1.5 홈 「내 전적」 (서버 /launcher/me.json)
+		a := currentAccount()
+		if a == nil || a.UUID == "" {
+			writeJSON(w, map[string]string{"error": "로그인 전"})
+			return
+		}
+		b, err := myCard(a.UUID)
+		if err != nil {
+			writeJSON(w, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_, _ = w.Write(b)
+	})
 	mux.HandleFunc("/api/shots", func(w http.ResponseWriter, r *http.Request) { // 2.1.5 스크린샷 모아 보기 (최근 120장)
 		writeJSON(w, listShots(120))
 	})
@@ -281,6 +295,7 @@ func registerAPI(mux *http.ServeMux) {
 			AutoJoin *bool   `json:"autoJoin"`
 			RealName *string `json:"realName"`
 			Alerts   *string `json:"alerts"` // 2.1.5 전쟁 알림: on | quiet | off
+			Presence *bool   `json:"presence"`
 		}
 		_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in)
 		cfgMu.Lock()
@@ -299,6 +314,9 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		if in.AutoJoin != nil {
 			cfg.AutoJoin = *in.AutoJoin
+		}
+		if in.Presence != nil {
+			cfg.NoPresence = !*in.Presence
 		}
 		if in.Alerts != nil {
 			on := *in.Alerts != "off"
@@ -898,4 +916,34 @@ func listShots(n int) []map[string]any {
 		out = append(out, map[string]any{"n": e.Name()})
 	}
 	return out
+}
+
+var (
+	meMu  sync.Mutex
+	meB   []byte
+	meAt  time.Time
+	meFor string
+)
+
+func myCard(uuid string) ([]byte, error) {
+	meMu.Lock()
+	defer meMu.Unlock()
+	if meFor == uuid && meB != nil && time.Since(meAt) < 30*time.Second {
+		return meB, nil
+	}
+	c := &http.Client{Timeout: 5 * time.Second, Transport: fallbackRT{http.DefaultTransport}}
+	resp, err := c.Get(filesBase() + "/launcher/me.json?u=" + uuid)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if err != nil || !json.Valid(b) {
+		return nil, fmt.Errorf("내 전적을 못 읽음")
+	}
+	meB, meAt, meFor = b, time.Now(), uuid
+	return b, nil
 }
