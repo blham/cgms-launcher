@@ -552,6 +552,14 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 #fx.go{animation:seal .55s ease-out}
 @keyframes seal{0%{opacity:0;transform:scale(1.8) rotate(-8deg)}35%{opacity:.95;transform:scale(.96) rotate(-3deg)}70%{opacity:.9;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1.02) rotate(-3deg)}}
 #tip{position:absolute;pointer-events:none;background:rgba(245,236,216,.96);border:1px solid rgba(73,48,31,.45);padding:7px 10px;font-size:12px;line-height:1.55;display:none;z-index:5}
+
+/* 2.1.6 옆 메뉴 9 → 7개: 접속자는 소식 안 탭, 모드는 설정 안 탭 · CGMS 로고 뺌 */
+.otabs{display:flex;gap:4px;margin-left:14px;align-self:center;background:rgba(73,48,31,.08);border:1px solid rgba(73,48,31,.18);border-radius:7px;padding:3px}
+.otabs button{font:700 13px/1 var(--sans);color:#6a5236;padding:8px 14px;border-radius:5px;white-space:nowrap}
+.otabs button:hover{background:rgba(152,45,37,.08);color:var(--ju)}
+.otabs button.on{background:var(--ju);color:#fff3dc;box-shadow:0 1px 0 #5c1712}
+#brand{display:none!important}
+#rail{height:100%;box-sizing:border-box;padding:14px 0 18px;justify-content:space-evenly}
 </style>
 </head>
 <body>
@@ -564,11 +572,9 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
   <button class="ri on" id="homeRi" data-home><span class="md"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></span><span>홈</span></button>
   <button class="ri more" data-ov="guide"><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h11a3 3 0 0 1 3 3v17H7a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2m0 2v13.2c.3-.1.6-.2 1-.2h11V5a1 1 0 0 0-1-1zm1 15a1 1 0 0 0 0 2h11v-2zM8 7h8v2H8zm0 4h6v2H8z"/></svg></span><span>안내</span></button>
   <button class="ri" data-ov="map"><span class="md"><svg viewBox="0 0 24 24"><path d="M15 5.1 9 3 3 5.2v15.7l6-2.1 6 2.1 6-2.2V3zM10 5.4l4 1.4v11.8l-4-1.4zM5 6.6l3-1v11.8l-3 1zm11 11.8V6.6l3-1v11.8z"/></svg></span><span>지도</span></button>
-  <button class="ri more" data-ov="players"><span class="md"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7.5.5a3.5 3.5 0 1 0-1.2-6.8 6 6 0 0 1 0 6.6c.4.1.8.2 1.2.2M9 13c-3.3 0-7 1.6-7 4.5V20h14v-2.5C16 14.6 12.3 13 9 13m8.1.1c1.6.8 2.9 2.2 2.9 4.4V20h2v-2.5c0-2.1-2.4-3.8-4.9-4.4"/></svg></span><span>접속자</span></button>
   <button class="ri" data-ov="news" id="newsRi"><span class="md"><svg viewBox="0 0 24 24"><path d="M4 4h13v3h3v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2 2v12h10V6zM8 8h6v2H8zm0 4h6v2H8z"/></svg></span><span>소식</span></button>
   <button class="ri more" data-ov="donate"><span class="md"><svg viewBox="0 0 24 24"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></span><span>후원</span></button>
   <button class="ri" data-ov="shots"><span class="md"><svg viewBox="0 0 24 24"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg></span><span>사진</span></button>
-  <button class="ri" data-ov="mods"><span class="md"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5"/></svg></span><span>모드</span></button>
   <button class="ri" data-ov="settings"><span class="md"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></svg></span><span>설정</span></button>
   <button class="ri dc" id="disc" hidden><span class="md"><svg viewBox="0 0 71 55"><path d="M60 4.6A58 58 0 0 0 45.6.2l-1.8 3.7a54 54 0 0 0-16.2 0L25.8.2A58 58 0 0 0 11.3 4.6 59.6 59.6 0 0 0 .9 44.8 58.3 58.3 0 0 0 18.6 53.8l3.8-5.2a38 38 0 0 1-6-2.9l1.5-1.1a41.6 41.6 0 0 0 35.4 0l1.5 1.1a38 38 0 0 1-6 2.9l3.8 5.2a58 58 0 0 0 17.8-9A59.4 59.4 0 0 0 60 4.6ZM23.7 36.7c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Z"/></svg></span><span>디스코드</span></button>
 </nav><div id="brand"><img src="/icon.png" alt=""><span>CGMS</span></div></aside>
@@ -615,7 +621,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 
 <!-- ================= 소식 ================= -->
 <section class="ov" id="ov-news">
-  <div class="ph"><h2 data-ttl>소식</h2><div class="sub">관아 방 · 세력 실록 · 승정원 전갈</div><button class="bs back" data-close>← 홈으로</button></div>
+  <div class="ph"><h2 data-ttl>소식</h2><div class="otabs"><button data-tab="news">전쟁 소식</button><button data-tab="players">지금 접속자</button></div><div class="sub">관아 방 · 세력 실록 · 승정원 전갈</div><button class="bs back" data-close>← 홈으로</button></div>
   <div class="ncols">
     <div><div class="cap">관아 방<span>공지</span></div><div class="scroll vfill" id="notice"></div></div>
     <div class="doc cl pad"><div class="cap">세력 실록<span>연대기</span></div><div class="scroll vfill"><div class="tl" id="chron"></div></div></div>
@@ -655,7 +661,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 </section>
 <!-- ================= 접속자 ================= -->
 <section class="ov" id="ov-players">
-  <div class="ph"><h2 data-ttl>접속자</h2><div class="sub" id="plSub">&nbsp;</div><button class="bs back" data-close>← 홈으로</button></div>
+  <div class="ph"><h2 data-ttl>소식</h2><div class="otabs"><button data-tab="news">전쟁 소식</button><button data-tab="players">지금 접속자</button></div><div class="sub" id="plSub">&nbsp;</div><button class="bs back" data-close>← 홈으로</button></div>
   <div class="ptools" id="pTabs"></div>
   <div class="scroll vfill"><div class="plates" id="players"></div></div>
 </section>
@@ -681,7 +687,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 </section>
 <!-- ================= 모드 ================= -->
 <section class="ov" id="ov-mods">
-  <div class="ph"><h2 data-ttl>모드</h2><div class="sub">편의성 모드는 원하는 것만 켜서 쓰세요</div><button class="bs back" data-close>← 홈으로</button></div>
+  <div class="ph"><h2 data-ttl>설정</h2><div class="otabs"><button data-tab="settings">게임</button><button data-tab="mods">모드</button></div><div class="sub">편의성 모드는 원하는 것만 켜서 쓰세요</div><button class="bs back" data-close>← 홈으로</button></div>
   <div class="doc cl pad mwrap">
     <div class="mtop">
       <div class="mver" id="modVer"></div>
@@ -695,7 +701,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 </section>
 <!-- ================= 설정 ================= -->
 <section class="ov" id="ov-settings">
-  <div class="ph"><h2 data-ttl>설정</h2><div class="sub">이 컴퓨터에만 저장돼요</div><button class="bs back" data-close>← 홈으로</button></div>
+  <div class="ph"><h2 data-ttl>설정</h2><div class="otabs"><button data-tab="settings">게임</button><button data-tab="mods">모드</button></div><div class="sub">이 컴퓨터에만 저장돼요</div><button class="bs back" data-close>← 홈으로</button></div>
   <div class="scols">
     <div class="doc cl" style="padding:4px 22px 18px">
       <div class="fr"><label>게임 성능</label><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" id="perfSeg"><button class="bg" data-v="low">똥컴</button><button class="bg" data-v="mid">일반</button><button class="bg" data-v="high">최상급</button></div><button class="bg" id="benchAgain">시험해서 고르기</button></div><small id="perfMsg">누르면 메모리 · 무거운 모드 · 셰이더 · 그래픽 설정을 한 번에 맞춰요 (그래픽은 다음에 켤 때). 그 뒤 게임에서 바꾼 건 그대로예요</small></div></div>
@@ -903,7 +909,9 @@ function openOv(n){
   if(cur===n) n="";
   if(n){const f=$("fx");f.textContent=TTL[n]||"";f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
   document.querySelectorAll(".ov").forEach(o=>o.classList.toggle("on",o.id==="ov-"+n));
-  document.querySelectorAll(".ri[data-ov]").forEach(r=>r.classList.toggle("on",r.dataset.ov===n));
+  const railOf={players:"news",mods:"settings"};   // 2.1.6 접속자는 소식 안 탭, 모드는 설정 안 탭
+  document.querySelectorAll(".ri[data-ov]").forEach(r=>r.classList.toggle("on",r.dataset.ov===(railOf[n]||n)));
+  document.querySelectorAll(".otabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===n));
   $("homeRi").classList.toggle("on",!n);
   $("home").style.opacity=n?0:1; $("home").style.pointerEvents=n?"none":""; cur=n; decor(n);
   if(n==="map") setTimeout(()=>{fitMap(false)},30);
@@ -914,6 +922,7 @@ function openOv(n){
   if(n==="news"){ try{localStorage.setItem("kwSeen",String(noticeKey()))}catch(e){} $("ncnt").hidden=true; badge(); }
 }
 document.querySelectorAll("[data-ov]").forEach(b=>b.onclick=()=>openOv(b.dataset.ov));
+document.querySelectorAll(".otabs button").forEach(b=>b.onclick=()=>{if(cur!==b.dataset.tab)openOv(b.dataset.tab)});   // 2.1.6 탭
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>openOv(""));
 $("homeRi").onclick=()=>{if(cur)openOv(cur)};
 addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("pdet").hidden){$("pdet").hidden=true;return}if(cur)openOv("")}});
