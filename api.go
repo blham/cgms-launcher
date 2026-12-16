@@ -106,7 +106,7 @@ func registerAPI(mux *http.ServeMux) {
 		writeJSON(w, map[string]any{
 			"status": st, "server": si, "mcDir": mcDir(),
 			"direct": directMode(), "account": acc, "authError": hideHost(authError),
-			"config": c, "address": "", "version": LauncherVersion, "newerLauncher": newer,
+			"config": c, "alerts": alertMode(), "traySupported": traySupported(), "address": "", "version": LauncherVersion, "newerLauncher": newer,
 			"update":  pendingVersion(), // 1.8.8 받을 수 있는 새 런처 (화면에 업데이트 버튼)
 			"running": gameRunning(), "primary": primary, "termsVersion": TermsVersion,
 			// 1.7.5 약관 동의는 설치할 때 한 번: 윈도우는 설치 창에서, 설치 창이 없는 맥·리눅스만 처음 켤 때 한 번 물음
@@ -220,6 +220,72 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
+	mux.HandleFunc("/api/repair", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 게임 파일 고치기
+		if _, err := fetchManifest(); err != nil {
+			writeJSON(w, map[string]string{"error": "서버 목록을 못 받았어요: " + err.Error()})
+			return
+		}
+		if e := repairFiles(); e != "" {
+			writeJSON(w, map[string]string{"error": e})
+			return
+		}
+		writeJSON(w, map[string]bool{"ok": true})
+	}))
+	mux.HandleFunc("/api/crash/fix", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 튕김 고치기 버튼
+		var in struct {
+			Action string `json:"action"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in)
+		msg, err := applyCrashFix(in.Action)
+		if err != nil {
+			writeJSON(w, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]string{"ok": msg})
+	}))
+	mux.HandleFunc("/api/crash/send", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 서버장에게 보내기
+		if err := sendCrash(); err != nil {
+			writeJSON(w, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]string{"ok": "서버장에게 보냈어요. 고마워요!"})
+	}))
+	mux.HandleFunc("/api/perf/bench", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 성능 시험 결과로 단계 고르기
+		var in benchIn
+		_ = json.NewDecoder(io.LimitReader(r.Body, 2048)).Decode(&in)
+		if len(in.Renderer) > 200 {
+			in.Renderer = in.Renderer[:200]
+		}
+		level, why := runBench(in)
+		writeJSON(w, map[string]string{"level": level, "why": why})
+	}))
+	mux.HandleFunc("/api/me", func(w http.ResponseWriter, r *http.Request) { // 2.1.5 홈 「내 전적」 (서버 /launcher/me.json)
+		a := currentAccount()
+		if a == nil || a.UUID == "" {
+			writeJSON(w, map[string]string{"error": "로그인 전"})
+			return
+		}
+		b, err := myCard(a.UUID)
+		if err != nil {
+			writeJSON(w, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_, _ = w.Write(b)
+	})
+	mux.HandleFunc("/api/shots", func(w http.ResponseWriter, r *http.Request) { // 2.1.5 스크린샷 모아 보기 (최근 120장)
+		writeJSON(w, listShots(120))
+	})
+	mux.HandleFunc("/api/shot", func(w http.ResponseWriter, r *http.Request) {
+		n := r.URL.Query().Get("n")
+		if !shotName.MatchString(n) {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "max-age=86400")
+		http.ServeFile(w, r, filepath.Join(gameDir(), "screenshots", n))
+	})
 	mux.HandleFunc("/api/play", guard(func(w http.ResponseWriter, r *http.Request) {
 		go play()
 		writeJSON(w, map[string]bool{"ok": true})
@@ -237,6 +303,8 @@ func registerAPI(mux *http.ServeMux) {
 			Host     *string `json:"host"`
 			AutoJoin *bool   `json:"autoJoin"`
 			RealName *string `json:"realName"`
+			Alerts   *string `json:"alerts"` // 2.1.5 전쟁 알림: on | quiet | off
+			Presence *bool   `json:"presence"`
 		}
 		_ = json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in)
 		cfgMu.Lock()
@@ -255,6 +323,13 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		if in.AutoJoin != nil {
 			cfg.AutoJoin = *in.AutoJoin
+		}
+		if in.Presence != nil {
+			cfg.NoPresence = !*in.Presence
+		}
+		if in.Alerts != nil {
+			on := *in.Alerts != "off"
+			cfg.Tray, cfg.NoAlerts = &on, *in.Alerts == "quiet"
 		}
 		if in.RealName != nil {
 			n := strings.TrimSpace(*in.RealName)
@@ -391,6 +466,10 @@ func registerAPI(mux *http.ServeMux) {
 				return
 			}
 			if gone && !gameRunning() && !busy() && !loginPending() {
+				if stayInTray() { // 2.1.5
+					logger.Printf("창을 닫음: 알림 칸에 남음")
+					return
+				}
 				logger.Printf("창을 닫아 끝냄")
 				quitLauncher(0)
 			}
@@ -830,4 +909,50 @@ func hideHost(t string) string {
 		return t
 	}
 	return strings.ReplaceAll(t, h, "서버")
+}
+
+// 2.1.5 스크린샷 이름 (마인크래프트가 만드는 이름 모양만: 2026-12-16_21.03.44.png, 같은 초면 _1)
+var shotName = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}\.[0-9]{2}\.[0-9]{2}(_[0-9]+)?\.png$`)
+
+func listShots(n int) []map[string]any {
+	ents, _ := os.ReadDir(filepath.Join(gameDir(), "screenshots"))
+	out := []map[string]any{}
+	for i := len(ents) - 1; i >= 0 && len(out) < n; i-- { // 이름이 시각 순이라 뒤에서부터 = 최신
+		e := ents[i]
+		if e.IsDir() || !shotName.MatchString(e.Name()) {
+			continue
+		}
+		out = append(out, map[string]any{"n": e.Name()})
+	}
+	return out
+}
+
+var (
+	meMu  sync.Mutex
+	meB   []byte
+	meAt  time.Time
+	meFor string
+)
+
+func myCard(uuid string) ([]byte, error) {
+	meMu.Lock()
+	defer meMu.Unlock()
+	if meFor == uuid && meB != nil && time.Since(meAt) < 30*time.Second {
+		return meB, nil
+	}
+	c := &http.Client{Timeout: 5 * time.Second, Transport: fallbackRT{http.DefaultTransport}}
+	resp, err := c.Get(filesBase() + "/launcher/me.json?u=" + uuid)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	b, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if err != nil || !json.Valid(b) {
+		return nil, fmt.Errorf("내 전적을 못 읽음")
+	}
+	meB, meAt, meFor = b, time.Now(), uuid
+	return b, nil
 }

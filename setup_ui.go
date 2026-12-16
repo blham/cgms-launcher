@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -36,25 +37,31 @@ type setupStep struct {
 }
 
 type setupUI struct {
-	mu     sync.Mutex
-	Phase  string   `json:"phase"` // ready | installing | done | error
-	Step   int      `json:"step"`
-	Pct    float64  `json:"pct"`
-	Err    string   `json:"error,omitempty"`
-	Steps  []string `json:"steps"`
-	Where  string   `json:"where"`
-	steps  []setupStep
-	token  string
-	URL    string `json:"-"`
-	srv    *http.Server
-	launch chan bool
-	closed chan bool
+	mu    sync.Mutex
+	Phase string   `json:"phase"` // ready | installing | done | error
+	Step  int      `json:"step"`
+	Pct   float64  `json:"pct"`
+	Err   string   `json:"error,omitempty"`
+	Steps []string `json:"steps"`
+	Where string   `json:"where"`
+	steps []setupStep
+	// 2.1.5 이미 깔린 런처가 있으면 「복구」 / 「지우고 새로 깔기」 를 고름 (build 가 고른 방식에 맞는 단계를 만듦)
+	Existing bool   `json:"existing"`
+	OldVer   string `json:"oldVersion,omitempty"`
+	Mode     string `json:"mode"`
+	build    func(mode string) []setupStep
+	token    string
+	URL      string `json:"-"`
+	srv      *http.Server
+	launch   chan bool
+	closed   chan bool
 }
 
 func (u *setupUI) snapshot() map[string]any {
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	return map[string]any{"phase": u.Phase, "step": u.Step, "pct": u.Pct, "error": u.Err, "steps": u.Steps, "where": u.Where, "version": LauncherVersion}
+	return map[string]any{"phase": u.Phase, "step": u.Step, "pct": u.Pct, "error": u.Err, "steps": u.Steps, "where": u.Where, "version": LauncherVersion,
+		"existing": u.Existing, "oldVersion": u.OldVer, "mode": u.Mode}
 }
 
 func (u *setupUI) set(f func()) { u.mu.Lock(); f(); u.mu.Unlock() }
@@ -143,6 +150,19 @@ func startSetupUI(steps []setupStep, where string) (*setupUI, error) {
 	})
 	mux.HandleFunc("/api/setup/state", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, u.snapshot()) })
 	mux.HandleFunc("/api/setup/install", post(func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Mode string `json:"mode"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in)
+		if p := u.phase(); (p == "ready" || p == "error") && u.build != nil && (in.Mode == "repair" || in.Mode == "clean" || in.Mode == "new") {
+			st := u.build(in.Mode)
+			u.set(func() {
+				u.Mode, u.steps, u.Steps = in.Mode, st, nil
+				for _, s := range st {
+					u.Steps = append(u.Steps, s.Name)
+				}
+			})
+		}
 		if p := u.phase(); p == "ready" || p == "error" {
 			go u.run()
 		}
@@ -202,6 +222,16 @@ func setupPreview() {
 	if err != nil {
 		fmt.Println(err)
 		return
+	}
+	if os.Getenv("KW_PREVIEW_EXISTING") != "" { // 2.1.5 이미 깔린 경우 화면
+		u.Existing, u.OldVer = true, "2.1.4"
+		u.build = func(m string) []setupStep {
+			st := []setupStep{{"켜져 있는 예전 런처 정리", fake(600 * time.Millisecond)}}
+			if m == "clean" {
+				st = append(st, setupStep{"예전 게임 파일 지우기 (로그인 · 스크린샷은 남김)", fake(1500 * time.Millisecond)})
+			}
+			return append(st, setupStep{"런처 파일 복사", fake(2 * time.Second)}, setupStep{"바탕화면·시작 메뉴 바로가기", fake(time.Second)})
+		}
 	}
 	fmt.Println("설치 화면 미리보기:", u.URL)
 	select {

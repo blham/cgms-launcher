@@ -41,7 +41,7 @@ func setPerf(level string) bool {
 		return false
 	}
 	cfgMu.Lock()
-	cfg.Perf, cfg.PerfPending, cfg.MemoryMB = level, true, l.MemoryMB
+	cfg.Perf, cfg.PerfPending, cfg.MemoryMB, cfg.PerfAuto = level, true, l.MemoryMB, false
 	if cfg.Mods == nil {
 		cfg.Mods = map[string]bool{}
 	}
