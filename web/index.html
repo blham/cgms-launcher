@@ -11,7 +11,7 @@
 @font-face{font-family:"KWSerif";src:url(/serif700.woff2) format("woff2");font-weight:400 800;font-display:block}
 @font-face{font-family:"KWSerif";src:url(/serif900.woff2) format("woff2");font-weight:850 950;font-display:block}
 :root{--cheong:#174E45;--sel:#17584C;--cheong2:#24695d;--ju:#982D25;--juH:#B83C2E;--juA:#702019;--off:#B9AA8D;--offT:#E9DFC9;--geum:#C5A04D;--geum2:#e0c27a;
- --ji:#E8D9B8;--ji2:#efe3c7;--ji3:#f5ecd8;--godong:#49301F;--wood:#3a2414;--meok:#211a14;--mu:#6a5236;--mu2:#7a6444;--line:rgba(73,48,31,.18);--ok:#2f7a4f;
+ --ji:#E8D9B8;--ji2:#efe3c7;--ji3:#f5ecd8;--godong:#49301F;--wood:#3a2414;--meok:#211a14;--mu:#574229;--mu2:#62492f;--line:rgba(73,48,31,.18);--ok:#2f7a4f;
  --serif:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;--sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -496,6 +496,29 @@ canvas#fib{position:absolute;inset:0}
 #gateName:focus{border-bottom-color:var(--sel)}
 #gateErr{color:var(--juH);font-size:12.5px;min-height:18px;margin-top:5px}
 /* 1.7.4 이용약관 동의 */
+#ov-shots .shotg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:4px 2px 16px}
+#ov-shots .shotg button{padding:0;border:2px solid rgba(73,48,31,.35);background:#2a2018;cursor:pointer;aspect-ratio:16/9;overflow:hidden;position:relative}
+#ov-shots .shotg button:hover{border-color:var(--ju)}#ov-shots .shotg img{width:100%;height:100%;object-fit:cover;display:block}
+#ov-shots .shotg span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font:600 11px var(--sans);color:#f3e6c8;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:left}
+#shotBig{position:fixed;inset:0;z-index:80;background:rgba(20,14,8,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+#shotBig[hidden]{display:none}#shotBig img{max-width:94%;max-height:84%;box-shadow:0 0 0 3px var(--geum),0 8px 30px rgba(0,0,0,.6)}
+#shotBig .sb{display:flex;gap:8px;align-items:center;color:#f3e6c8;font:600 13px var(--sans)}#shotBig .sb span{margin-right:10px}
+#tCard.soon{box-shadow:0 0 0 2px var(--ju),0 0 18px rgba(152,45,37,.35);animation:soonP 1.6s ease-in-out infinite}#tCard.soon #tNum{color:var(--ju)}
+@keyframes soonP{50%{box-shadow:0 0 0 2px var(--ju),0 0 4px rgba(152,45,37,.15)}}
+
+/* 2.1.5 밤 모드: 바탕을 먹색으로, 글씨를 한지색으로 (단청 · 주홍 · 금은 그대로) */
+body.night{--ji:#1c1712;--ji2:#262018;--ji3:#2e271d;--meok:#f0e4c8;--mu:#cdb892;--mu2:#bba47c;--line:rgba(232,205,150,.16);--off:#4f4535;--offT:#3a3228;--godong:#d8c29a;color-scheme:dark}
+body.night,html:has(body.night){background:#120e0a}
+body.night #fib,body.night #decor{filter:brightness(.2) sepia(.35) saturate(.8)}
+body.night .tone{background:radial-gradient(60% 70% at 32% 52%,rgba(255,220,150,.05),transparent 70%),radial-gradient(130% 110% at 50% 45%,transparent 60%,rgba(0,0,0,.45) 100%)}
+body.night .doc{box-shadow:0 0 0 1px rgba(232,205,150,.12),0 4px 14px rgba(0,0,0,.35)}
+body.night .err{background:rgba(184,60,46,.16);color:#f3d6cc}body.night .crash{background:#2b1d17;color:var(--meok)}
+body.night .pan .in img,body.night #miniOld,body.night #mapOld{filter:brightness(.78) sepia(.15)}
+body.night input,body.night select,body.night textarea{background:#2a231a;color:var(--meok);border-color:rgba(232,205,150,.25)}
+body.night .bg{color:var(--meok)}
+body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.night #steps .st.cur{color:var(--meok)}body.night #steps .st i{background:#5a4e3c}body.night .cap a{color:#7fc4b3}body.night #capline:before,body.night #capline:after{background:rgba(232,205,150,.3)}
+#chgGate{z-index:65}#chgGate .in{width:560px;padding:22px 28px 20px}#chgGate .ttl{font:700 13px var(--serif);letter-spacing:.32em;color:var(--ju)}#chgGate h3{font:800 22px/1.35 var(--serif);margin:4px 0 10px}
+#chgGate ul{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}#chgGate li{font:500 14px/1.5 var(--sans);color:var(--meok);padding-left:2px}
 #termsGate{z-index:70}#termsGate .in{width:720px;padding:22px 28px 20px;display:flex;flex-direction:column;max-height:640px}
 #termsGate .ttl{font:700 13px var(--serif);letter-spacing:.32em;color:var(--ju)}#termsGate h3{font:800 22px/1.35 var(--serif);margin:4px 0 4px}
 #termsGate .lead{font:500 13px/1.6 var(--sans);color:#4a3a24;margin:0 0 10px}
@@ -536,6 +559,7 @@ canvas#fib{position:absolute;inset:0}
   <button class="ri more" data-ov="players"><span class="md"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m7.5.5a3.5 3.5 0 1 0-1.2-6.8 6 6 0 0 1 0 6.6c.4.1.8.2 1.2.2M9 13c-3.3 0-7 1.6-7 4.5V20h14v-2.5C16 14.6 12.3 13 9 13m8.1.1c1.6.8 2.9 2.2 2.9 4.4V20h2v-2.5c0-2.1-2.4-3.8-4.9-4.4"/></svg></span><span>접속자</span></button>
   <button class="ri" data-ov="news" id="newsRi"><span class="md"><svg viewBox="0 0 24 24"><path d="M4 4h13v3h3v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2 2v12h10V6zM8 8h6v2H8zm0 4h6v2H8z"/></svg></span><span>소식</span></button>
   <button class="ri more" data-ov="donate"><span class="md"><svg viewBox="0 0 24 24"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/></svg></span><span>후원</span></button>
+  <button class="ri" data-ov="shots"><span class="md"><svg viewBox="0 0 24 24"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></svg></span><span>사진</span></button>
   <button class="ri" data-ov="mods"><span class="md"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5"/></svg></span><span>모드</span></button>
   <button class="ri" data-ov="settings"><span class="md"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7"/></svg></span><span>설정</span></button>
   <button class="ri dc" id="disc" hidden><span class="md"><svg viewBox="0 0 71 55"><path d="M60 4.6A58 58 0 0 0 45.6.2l-1.8 3.7a54 54 0 0 0-16.2 0L25.8.2A58 58 0 0 0 11.3 4.6 59.6 59.6 0 0 0 .9 44.8 58.3 58.3 0 0 0 18.6 53.8l3.8-5.2a38 38 0 0 1-6-2.9l1.5-1.1a41.6 41.6 0 0 0 35.4 0l1.5 1.1a38 38 0 0 1-6 2.9l3.8 5.2a58 58 0 0 0 17.8-9A59.4 59.4 0 0 0 60 4.6ZM23.7 36.7c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Z"/></svg></span><span>디스코드</span></button>
@@ -573,6 +597,13 @@ canvas#fib{position:absolute;inset:0}
   <div class="doc cl rc" id="nCard"><div class="cap">전쟁 소식<a data-ov="news" id="newsBtn">전체 보기 <i id="ncnt" hidden>·새 공지</i></a></div><div class="rule" id="homeFeed"></div></div>
   <div id="ver"></div>
 </div>
+
+<!-- ================= 2.1.5 사진 ================= -->
+<section class="ov" id="ov-shots">
+  <div class="ph"><h2 data-ttl>사진</h2><div class="sub">게임에서 F2 로 찍은 스크린샷</div><button class="bg" data-folder="screenshots" style="margin-left:auto;margin-right:10px">폴더 열기</button><button class="bs back" data-close>← 홈으로</button></div>
+  <div class="scroll vfill"><div id="shotGrid" class="shotg"></div></div>
+  <div id="shotBig" hidden><img id="shotImg" alt=""><div class="sb"><span id="shotCap"></span><button class="bg" id="shotPrev">◀</button><button class="bg" id="shotNext">▶</button><button class="bs" id="shotClose">닫기</button></div></div>
+</section>
 
 <!-- ================= 소식 ================= -->
 <section class="ov" id="ov-news">
@@ -663,6 +694,7 @@ canvas#fib{position:absolute;inset:0}
       <div class="fr"><label>메모리</label><div><div class="seg" id="memSeg"></div><small>많이 줄수록 부드럽지만, 컴퓨터 메모리의 절반을 넘기지 마세요</small><select id="mem" hidden><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div></div>
       <div class="fr" hidden><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
       <div class="fr"><label>디스코드</label><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bs navy" id="dcLink">디스코드 연결</button><span id="dcState" style="color:var(--mu);font-size:12.5px"></span></div><small>세력 역할·음성 채널이 자동으로 맞춰지고, 처음 들어올 때 입장 확인도 이걸로 해요</small></div></div>
+      <div class="fr"><label>화면</label><div><div class="seg" id="themeSeg"><button class="bg" data-v="day">낮</button><button class="bg" data-v="night">밤</button><button class="bg" data-v="auto">자동</button></div><small>밤 모드는 바탕이 어두워져서 밤에 눈이 덜 부셔요. 「자동」 은 저녁 7시부터 아침 7시까지 밤 모드예요 (바로 바뀌어요)</small></div></div>
       <div class="fr" id="alertRow"><label>전쟁 알림</label><div><div class="seg" id="alertSeg"><button class="bg" data-v="on">알림 받기</button><button class="bg" data-v="quiet">아이콘만</button><button class="bg" data-v="off">끄기</button></div><select id="alert" hidden><option value="on"></option><option value="quiet"></option><option value="off"></option></select><small>창을 닫아도 런처가 알림 칸(시계 옆)에 남아 탈취 10분 전 · 월드 보스 · 광맥을 알려 줘요. 알림을 누르면 바로 출정해요. 「끄기」 면 창을 닫을 때 런처도 꺼져요</small></div></div>
       <div class="fr"><label>켜면 바로 접속</label><div><div class="seg" id="autoSeg"><button class="bg" data-v="1">예</button><button class="bg" data-v="0">아니요</button></div><select id="auto" hidden><option value="1">예</option><option value="0">아니요</option></select></div></div>
       <div class="fr"><label>파일 열기</label><div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="bg" data-folder="launcher">런처 폴더</button><button class="bg" data-folder="game">게임 폴더</button><button class="bg" data-folder="screenshots">스크린샷</button><span id="fdMsg" style="color:var(--mu);font-size:12.5px"></span></div><small>게임 폴더에는 모드 · 리소스팩 · 설정이 있어요. 서버가 넣은 모드는 지우거나 바꾸지 마세요</small></div></div>
@@ -686,6 +718,7 @@ canvas#fib{position:absolute;inset:0}
     <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><button class="bp" id="gateOk">새기기</button><span style="font:500 12px var(--sans);color:var(--mu2)">나중에 설정에서 바꿀 수 있어요</span></div></div>
 </div></div></div>
 
+<div id="chgGate" class="modal" hidden><div class="lat"><div class="in"><div class="ttl">새 소식</div><h3 id="chgH">이번 업데이트에서 바뀐 것</h3><ul id="chgL"></ul><button class="bp" id="chgOk">알겠어요</button></div></div></div>
 <div id="termsGate" class="modal" hidden><div class="lat"><div class="in">
   <div class="ttl">◆ 이용약관</div><h3 id="tTitle">이용약관과 개인정보 안내에 동의해 주세요</h3>
   <p class="lead" id="tLead">처음이거나 약관이 바뀌어서 한 번 더 여쭤봐요. 동의해야 서버에 들어갈 수 있어요.</p>
@@ -865,6 +898,7 @@ function openOv(n){
   $("home").style.opacity=n?0:1; $("home").style.pointerEvents=n?"none":""; cur=n; decor(n);
   if(n==="map") setTimeout(()=>{fitMap(false)},30);
   if(n==="mods") loadMods();
+  if(n==="shots") loadShots();
   if(n==="guide") loadGuide();
   if(n==="settings") dcStatus();
   if(n==="news"){ try{localStorage.setItem("kwSeen",String(noticeKey()))}catch(e){} $("ncnt").hidden=true; badge(); }
@@ -946,13 +980,18 @@ function colorNames(h){const ns=(info&&info.nations||[]).map(n=>n.name).filter(B
   for(const n of ns){const e=esc(n);h=h.split(e).join(`<b style="color:${inkTone(ncol(n))}">${e}</b>`)}return h}
 async function infoTick(){
   let d; try{d=await(await fetch("/api/info",{cache:"no-store"})).json()}catch(e){return}
-  if(d.error){ if(!info) $("notice").innerHTML=`<div class="empty">${esc(d.error)}</div>`; return }
+  if(d.error){ if(!info){ $("notice").innerHTML=`<div class="empty">${esc(d.error)}</div>`;   // 2.1.5 서버가 안 잡혀도 빈칸 대신 한 줄
+      const off=`<div class="empty">서버에 연결하지 못했어요. 서버가 쉬는 중이거나 인터넷이 끊겼을 수 있어요.</div>`; $("homeFeed").innerHTML=off; $("natMiniL").innerHTML=off;
+      $("tCap").firstChild.textContent="탈취 시간";$("tNum").innerHTML="--<em>:</em>--<em>:</em>--";$("tSub").textContent="서버에 연결하는 중…" } return }
   const first=!info; info=d; infoAt=Date.now(); NCOL={}; (d.nations||[]).forEach(n=>NCOL[n.name]=tone(n.color)); showHours();
   const nm=(d.name||"Asia War").trim(); document.title=nm;
   if(nm!=="Asia War"){const parts=nm.split(/\s+/);$("sname").innerHTML=parts.length>1?esc(parts.slice(0,-1).join(" "))+" <em>"+esc(parts[parts.length-1])+"</em>":esc(nm)}
   who(d.online,d.max);
   discordUrl=d.discord||""; $("disc").hidden=!discordUrl;
   if(d.act){$("season").hidden=false;$("season").textContent=`${num(d.act)}막 · ${num(d.seasonDay)}일째`+(d.seasonDays?` / ${num(d.seasonDays)}일`:"")} else $("season").hidden=true;
+  if(d.changes&&d.changes.v&&d.changes.lines&&d.changes.lines.length){let sv="";try{sv=localStorage.getItem("kwChg")||""}catch(e){}   // 2.1.5 바뀐 것 (판마다 한 번)
+    if(sv!==d.changes.v&&$("chgGate").hidden){$("chgH").textContent=`이번 업데이트에서 바뀐 것 (${d.changes.v})`;$("chgL").innerHTML=d.changes.lines.map(l=>`<li>${esc(l)}</li>`).join("");$("chgGate").hidden=false;
+      $("chgOk").onclick=()=>{$("chgGate").hidden=true;try{localStorage.setItem("kwChg",d.changes.v)}catch(e){}}}}
   const ns=d.notices||[];
   $("notice").innerHTML=ns.length?ns.map(n=>`<div class="bang"><div class="d">${esc(n.date)}</div><h4>${esc(n.title)}</h4><p>${esc(n.text)}</p></div>`).join(""):`<div class="empty">공지가 없어요</div>`;
   let seen=""; try{seen=localStorage.getItem("kwSeen")||""}catch(e){}
@@ -971,8 +1010,10 @@ function warTick(){
   const win=w&&(w.windows||[]).filter(x=>/^\d\d:\d\d-\d\d:\d\d$/.test(x));
   if(win&&win.length){const h=+win[0].slice(0,2);$("tWin").innerHTML=`<small>오늘 ${SIJIN[h]}시(${SIJIN_H[h]}時)</small>`+win.map(x=>esc(x.replace("-","~"))).join("<br>")} else $("tWin").innerHTML="";
   if(!w){$("tCap").firstChild.textContent="탈취 시간";$("tNum").innerHTML="--<em>:</em>--<em>:</em>--";$("tSub").textContent=sea||"서버 정보를 기다리는 중";return}
+  $("tCard").classList.toggle("soon",!!w.active);
   if(w.active){$("tCap").firstChild.textContent="탈취 진행 중";$("tNum").classList.add("live");$("tNum").innerHTML=w.left>0?hms(w.left-el):"진행 중";$("tSub").textContent="성문을 부수고 깃발을 바꿔 다세요"+(sea?" · "+sea:"");return}
   $("tNum").classList.remove("live");
+  $("tCard").classList.toggle("soon",w.until>0&&w.until-el<=600);   // 2.1.5 10분 전부터 카드를 붉게
   if(w.until>0){$("tCap").firstChild.textContent="탈취 개전까지";$("tNum").innerHTML=hms(w.until-el);$("tSub").textContent="성문이 열리면 탈취 시작"+(sea?" · "+sea:"")}
   else {$("tCap").firstChild.textContent="탈취 시간";$("tNum").innerHTML="쉬는 중";$("tSub").textContent=(win&&win.length?"오늘 탈취는 끝났어요":"탈취 시간표가 없어요")+(sea?" · "+sea:"")}
 }
@@ -1484,6 +1525,21 @@ $("tClose").onclick=()=>{termsView=false;termsAsk=false;$("termsGate").hidden=tr
 // 2.0.0 폴더 열기
 document.querySelectorAll("[data-folder]").forEach(b=>b.onclick=async()=>{let r;try{r=await post("/api/folder",{which:b.dataset.folder})}catch(e){r=null}
   const m=$("fdMsg");m.textContent=r&&r.ok?"열었어요":(r&&r.error)||"폴더를 열지 못했어요";clearTimeout(m._t);m._t=setTimeout(()=>{m.textContent=""},4000)});
+// 2.1.5 밤 모드 (이 컴퓨터에만 기억)
+function themePref(){try{return localStorage.getItem("kwTheme")||"auto"}catch(e){return "auto"}}
+function applyTheme(){const p=themePref(),h=new Date().getHours(),n=p==="night"||(p==="auto"&&(h>=19||h<7));document.body.classList.toggle("night",n);
+ document.querySelectorAll("#themeSeg .bg").forEach(b=>b.classList.toggle("sel",b.dataset.v===p))}
+document.querySelectorAll("#themeSeg .bg").forEach(b=>b.onclick=()=>{try{localStorage.setItem("kwTheme",b.dataset.v)}catch(e){}applyTheme()});
+applyTheme();setInterval(applyTheme,60000);
+// 2.1.5 사진 모아 보기
+let SHOTS=[],shotI=0;
+function shotWhen(n){const m=n.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)\.(\d\d)/);return m?`${+m[2]}월 ${+m[3]}일 ${m[4]}:${m[5]}`:n}
+async function loadShots(){let r=[];try{r=await(await fetch("/api/shots",{cache:"no-store"})).json()}catch(e){}SHOTS=r||[];
+ $("shotGrid").innerHTML=SHOTS.length?SHOTS.map((s,i)=>`<button data-i="${i}"><img loading="lazy" src="/api/shot?n=${encodeURIComponent(s.n)}" alt=""><span>${esc(shotWhen(s.n))}</span></button>`).join(""):`<div class="empty">아직 사진이 없어요. 게임에서 F2 를 누르면 찍혀요</div>`;
+ $("shotGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>showShot(+b.dataset.i))}
+function showShot(i){if(!SHOTS.length)return;shotI=(i+SHOTS.length)%SHOTS.length;$("shotImg").src="/api/shot?n="+encodeURIComponent(SHOTS[shotI].n);$("shotCap").textContent=shotWhen(SHOTS[shotI].n)+`  (${shotI+1} / ${SHOTS.length})`;$("shotBig").hidden=false}
+$("shotPrev").onclick=()=>showShot(shotI-1);$("shotNext").onclick=()=>showShot(shotI+1);$("shotClose").onclick=()=>$("shotBig").hidden=true;
+document.addEventListener("keydown",e=>{if($("shotBig").hidden)return;if(e.key==="Escape")$("shotBig").hidden=true;if(e.key==="ArrowLeft")showShot(shotI-1);if(e.key==="ArrowRight")showShot(shotI+1)});
 // 2.1.5 게임 파일 고치기
 $("repairBtn").onclick=async()=>{const m=$("repairMsg");$("repairBtn").disabled=true;let r;try{r=await post("/api/repair",{})}catch(e){r={error:"런처와 연결이 끊겼어요"}}
  $("repairBtn").disabled=false;m.textContent=r&&r.error?r.error:"확인을 시작했어요. 홈 화면 아래 막대에서 진행률을 볼 수 있어요"};

@@ -250,6 +250,19 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]string{"ok": "서버장에게 보냈어요. 고마워요!"})
 	}))
+	mux.HandleFunc("/api/shots", func(w http.ResponseWriter, r *http.Request) { // 2.1.5 스크린샷 모아 보기 (최근 120장)
+		writeJSON(w, listShots(120))
+	})
+	mux.HandleFunc("/api/shot", func(w http.ResponseWriter, r *http.Request) {
+		n := r.URL.Query().Get("n")
+		if !shotName.MatchString(n) {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "max-age=86400")
+		http.ServeFile(w, r, filepath.Join(gameDir(), "screenshots", n))
+	})
 	mux.HandleFunc("/api/play", guard(func(w http.ResponseWriter, r *http.Request) {
 		go play()
 		writeJSON(w, map[string]bool{"ok": true})
@@ -869,4 +882,20 @@ func hideHost(t string) string {
 		return t
 	}
 	return strings.ReplaceAll(t, h, "서버")
+}
+
+// 2.1.5 스크린샷 이름 (마인크래프트가 만드는 이름 모양만: 2026-12-16_21.03.44.png, 같은 초면 _1)
+var shotName = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}\.[0-9]{2}\.[0-9]{2}(_[0-9]+)?\.png$`)
+
+func listShots(n int) []map[string]any {
+	ents, _ := os.ReadDir(filepath.Join(gameDir(), "screenshots"))
+	out := []map[string]any{}
+	for i := len(ents) - 1; i >= 0 && len(out) < n; i-- { // 이름이 시각 순이라 뒤에서부터 = 최신
+		e := ents[i]
+		if e.IsDir() || !shotName.MatchString(e.Name()) {
+			continue
+		}
+		out = append(out, map[string]any{"n": e.Name()})
+	}
+	return out
 }
