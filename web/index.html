@@ -451,6 +451,8 @@ canvas#fib{position:absolute;inset:0}
 
 /* 설정 */
 .scols{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}
+/* 2.1.7 설정 칸이 창보다 길면 아래가 잘리던 것: 남은 높이 안에서 스크롤 */
+#ov-settings .scols{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:6px}
 .fr{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
 .fr>label{font:700 15px var(--serif);padding-top:7px}
 .fr small{display:block;font:500 12px/1.5 var(--sans);color:var(--mu2);margin-top:6px}
@@ -1465,7 +1467,7 @@ $("skinbox").addEventListener("pointerdown",e=>{skDrag={x:e.clientX,yaw:skYaw};$
 $("skinbox").addEventListener("pointermove",e=>{if(skDrag)skYaw=skDrag.yaw+(e.clientX-skDrag.x)*0.8});
 $("skinbox").addEventListener("pointerup",()=>{skDrag=null});
 // 단축키 (보조 모드 기본값)
-$("keysBox").innerHTML=[["M","큰 지도"],["G","세력 핑"],["J","퀘스트 접기"],["U","화면 표시 끄기"],["K","화면 배치 바꾸기"],["H","카지노 안내판"],["F1","모든 화면 숨기기"],["F2","스크린샷"]]
+$("keysBox").innerHTML=[["M","큰 지도"],["G","세력 핑"],["J","퀘스트 접기"],["U","화면 표시 끄기"],["K","화면 배치 바꾸기"],["F1","모든 화면 숨기기"],["F2","스크린샷"]]
   .map(([k,t])=>`<kbd>${k}</kbd><span>${t}</span>`).join("");
 $("rname").addEventListener("input",hopae);
 $("gateName").addEventListener("input",()=>{const v=$("gateName").value.trim();fitVert($("gatePrev"),v,28);$("gatePrev").classList.toggle("on",!!v)});
