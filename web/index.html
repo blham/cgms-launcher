@@ -560,6 +560,8 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 .otabs button.on{background:var(--ju);color:#fff3dc;box-shadow:0 1px 0 #5c1712}
 #brand{display:none!important}
 #rail{height:100%;box-sizing:border-box;padding:14px 0 18px;justify-content:space-evenly}
+/* 2.1.6 사진: 폴더 열기를 가운데 떠 있던 자리 → 홈으로 바로 옆 */
+.phR{margin-left:auto;display:flex;gap:10px;align-items:center}.phR .back{margin-left:0}
 </style>
 </head>
 <body>
@@ -614,7 +616,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
 
 <!-- ================= 2.1.5 사진 ================= -->
 <section class="ov" id="ov-shots">
-  <div class="ph"><h2 data-ttl>사진</h2><div class="sub">게임에서 F2 로 찍은 스크린샷</div><button class="bg" data-folder="screenshots" style="margin-left:auto;margin-right:10px">폴더 열기</button><button class="bs back" data-close>← 홈으로</button></div>
+  <div class="ph"><h2 data-ttl>사진</h2><div class="sub">게임에서 F2 로 찍은 스크린샷</div><div class="phR"><button class="bg" data-folder="screenshots">사진 폴더 열기</button><button class="bs back" data-close>← 홈으로</button></div></div>
   <div class="scroll vfill"><div id="shotGrid" class="shotg"></div></div>
   <div id="shotBig" hidden><img id="shotImg" alt=""><div class="sb"><span id="shotCap"></span><button class="bg" id="shotPrev">◀</button><button class="bg" id="shotNext">▶</button><button class="bs" id="shotClose">닫기</button></div></div>
 </section>
@@ -1600,7 +1602,7 @@ applyTheme();setInterval(applyTheme,60000);
 let SHOTS=[],shotI=0;
 function shotWhen(n){const m=n.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)\.(\d\d)/);return m?`${+m[2]}월 ${+m[3]}일 ${m[4]}:${m[5]}`:n}
 async function loadShots(){let r=[];try{r=await(await fetch("/api/shots",{cache:"no-store"})).json()}catch(e){}SHOTS=r||[];
- $("shotGrid").innerHTML=SHOTS.length?SHOTS.map((s,i)=>`<button data-i="${i}"><img loading="lazy" src="/api/shot?n=${encodeURIComponent(s.n)}" alt=""><span>${esc(shotWhen(s.n))}</span></button>`).join(""):`<div class="empty">아직 사진이 없어요. 게임에서 F2 를 누르면 찍혀요</div>`;
+ $("shotGrid").innerHTML=SHOTS.length?SHOTS.map((s,i)=>`<button data-i="${i}"><img loading="lazy" src="/api/shot?n=${encodeURIComponent(s.n)}" alt=""><span>${esc(shotWhen(s.n))}</span></button>`).join(""):`<div class="empty" style="grid-column:1/-1">아직 사진이 없어요. 게임에서 F2 를 누르면 찍혀요</div>`;
  $("shotGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>showShot(+b.dataset.i))}
 function showShot(i){if(!SHOTS.length)return;shotI=(i+SHOTS.length)%SHOTS.length;$("shotImg").src="/api/shot?n="+encodeURIComponent(SHOTS[shotI].n);$("shotCap").textContent=shotWhen(SHOTS[shotI].n)+`  (${shotI+1} / ${SHOTS.length})`;$("shotBig").hidden=false}
 $("shotPrev").onclick=()=>showShot(shotI-1);$("shotNext").onclick=()=>showShot(shotI+1);$("shotClose").onclick=()=>$("shotBig").hidden=true;
