@@ -92,6 +92,9 @@ func fileSha256(p string) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// 2.1.5 「게임 파일 고치기」 · 설치 도구의 복구: 크기만 보고 넘어가던 파일(에셋)까지 하나하나 sha1 로 확인
+var deepCheck atomic.Bool
+
 func needDownload(t dlTask) bool {
 	st, err := os.Stat(t.Path)
 	if err != nil || st.IsDir() {
@@ -103,7 +106,7 @@ func needDownload(t dlTask) bool {
 	if t.Sha256 != "" {
 		return !strings.EqualFold(fileSha256(t.Path), t.Sha256)
 	}
-	if t.TrustSize || t.Sha1 == "" {
+	if (t.TrustSize && !deepCheck.Load()) || t.Sha1 == "" {
 		return false
 	}
 	return !strings.EqualFold(fileSha1(t.Path), t.Sha1)

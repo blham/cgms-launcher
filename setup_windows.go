@@ -9,6 +9,7 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
+	"golang.org/x/sys/windows/registry"
 	"io"
 	"log"
 	"net"
@@ -362,8 +363,102 @@ const termsSummary = "· Mojang·Microsoft 와 관계없는 CGMS 서버 전용 �
 
 // 1.7.4 설치 화면 창. false = 창을 못 띄움 (알림 창 방식으로)
 func runSetupWindow(exe, target string) bool {
+	existing := fileExists(target) || fileExists(filepath.Join(legacyInstallDir(), "KoreaWarLauncher.exe"))
+	mode := "new"
+	build := func(m string) []setupStep {
+		mode = m
+		return setupSteps(exe, target, m)
+	}
+	u, err := startSetupUI(build("new"), installDir())
+	if err != nil {
+		logger.Printf("설치 화면을 못 띄움: %v", err)
+		return false
+	}
+	u.build = build
+	if existing {
+		u.Existing, u.OldVer = true, installedVersion()
+	}
+	ok := showSetupWindow(u)
+	if !ok {
+		return false
+	}
+	if u.phase() != "done" {
+		logger.Printf("설치 화면: 설치하지 않고 닫음")
+		return true
+	}
+	logger.Printf("설치함: %s (%s)", target, mode)
+	args := []string{"--installed"}
+	if mode == "repair" || mode == "clean" {
+		args = append(args, "--repair") // 2.1.5 켜자마자 게임 파일을 모두 다시 확인
+	}
+	c := exec.Command(target, args...)
+	c.Dir = installDir()
+	detach(c)
+	if err := c.Start(); err != nil {
+		msgBox("설치는 됐지만 켜지 못했어요. 바탕화면의 \""+appName+"\" 를 눌러 주세요.", 0x30)
+	}
+	return true
+}
+
+func fileExists(p string) bool { st, err := os.Stat(p); return err == nil && !st.IsDir() }
+
+// 2.1.5 「앱 및 기능」 에 적힌 설치된 런처 버전 (모르면 "")
+func installedVersion() string {
+	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Uninstall\AsiaWarLauncher`, registry.QUERY_VALUE)
+	if err != nil {
+		return ""
+	}
+	defer k.Close()
+	v, _, _ := k.GetStringValue("DisplayVersion")
+	return v
+}
+
+// 2.1.5 지우고 새로 깔 때 남기는 것: 로그인 · 내 모습(스킨) · 스크린샷 · 이 설치 도구가 쓰는 기록과 창
+var cleanKeep = map[string]bool{"account.json": true, "skin.png": true, "logs": true, "webview2-setup": true, "api-token": true}
+
+func cleanData() error {
+	quitRunning()
+	killWindowProfile()
+	ents, err := os.ReadDir(dataDir)
+	if err != nil {
+		return nil
+	}
+	var fails []string
+	for _, e := range ents {
+		n := e.Name()
+		if cleanKeep[n] {
+			continue
+		}
+		if n == "game" { // 게임 폴더는 스크린샷만 남김
+			gs, _ := os.ReadDir(filepath.Join(dataDir, n))
+			for _, g := range gs {
+				if g.Name() == "screenshots" {
+					continue
+				}
+				if err := os.RemoveAll(filepath.Join(dataDir, n, g.Name())); err != nil {
+					fails = append(fails, g.Name())
+				}
+			}
+			continue
+		}
+		if err := os.RemoveAll(filepath.Join(dataDir, n)); err != nil {
+			fails = append(fails, n)
+		}
+	}
+	if len(fails) > 0 {
+		return fmt.Errorf("지우지 못한 것: %s (마인크래프트가 켜져 있다면 끄고 다시 해 주세요)", strings.Join(fails, ", "))
+	}
+	return nil
+}
+
+func setupSteps(exe, target, mode string) []setupStep {
 	steps := []setupStep{
 		{"켜져 있는 예전 런처 정리", func(p func(float64)) error { stopRunningLauncher(); return nil }},
+	}
+	if mode == "clean" {
+		steps = append(steps, setupStep{"예전 게임 파일 지우기 (로그인 · 스크린샷은 남김)", func(p func(float64)) error { return cleanData() }})
+	}
+	steps = append(steps, []setupStep{
 		{"런처 파일 복사", func(p func(float64)) error {
 			if err := os.MkdirAll(installDir(), 0o755); err != nil {
 				return err
@@ -376,12 +471,12 @@ func runSetupWindow(exe, target string) bool {
 		{"바탕화면·시작 메뉴 바로가기", func(p func(float64)) error { makeShortcuts(target); return nil }},
 		{"\"앱 및 기능\"에 등록 (나중에 지울 수 있게)", func(p func(float64)) error { registerUninstall(target); return nil }},
 		{"이용약관 동의 저장", func(p func(float64)) error { acceptTerms(); return nil }},
-	}
-	u, err := startSetupUI(steps, installDir())
-	if err != nil {
-		logger.Printf("설치 화면을 못 띄움: %v", err)
-		return false
-	}
+	}...)
+	return steps
+}
+
+// 설치 화면 창을 띄우고 닫힐 때까지 기다림. false = 창을 못 띄움
+func showSetupWindow(u *setupUI) bool {
 	defer u.close()
 	runtime.LockOSThread()
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
@@ -409,17 +504,6 @@ func runSetupWindow(exe, target string) bool {
 	// 설치하는 중에 창을 닫았으면 끝날 때까지 기다림 (반쯤 복사된 채로 끝나지 않게)
 	for i := 0; i < 300 && u.phase() == "installing"; i++ {
 		time.Sleep(100 * time.Millisecond)
-	}
-	if u.phase() != "done" {
-		logger.Printf("설치 화면: 설치하지 않고 닫음")
-		return true
-	}
-	logger.Printf("설치함: %s", target)
-	c := exec.Command(target, "--installed")
-	c.Dir = installDir()
-	detach(c)
-	if err := c.Start(); err != nil {
-		msgBox("설치는 됐지만 켜지 못했어요. 바탕화면의 \""+appName+"\" 를 눌러 주세요.", 0x30)
 	}
 	return true
 }

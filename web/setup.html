@@ -48,10 +48,23 @@ button{font:800 15px var(--serif);height:42px;padding:0 22px;border:0;cursor:poi
 .done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
 .stamp{width:96px;height:96px;border:4px solid var(--ju);color:var(--ju);border-radius:10px;display:grid;place-items:center;font:900 30px var(--serif);transform:rotate(-8deg);margin-bottom:10px;animation:st .5s ease-out}
 @keyframes st{0%{opacity:0;transform:rotate(-8deg) scale(1.8)}70%{opacity:1;transform:rotate(-8deg) scale(.95)}}
+.pick{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:14px 16px;background:#fbf5e6;border:1.5px solid rgba(73,48,31,.3);cursor:pointer;font:500 13.5px/1.5 var(--sans);color:var(--meok);height:auto;letter-spacing:0}
+.opt:hover{border-color:var(--sel);background:#fffaf0}.opt.on{border-color:var(--sel);box-shadow:inset 0 0 0 2px var(--sel)}
+.opt b{display:block;font:800 16px var(--serif);margin-bottom:2px}.opt .tag{font:700 11.5px var(--sans);color:#fff;background:var(--sel);padding:1px 7px;margin-left:6px;vertical-align:2px}
+.opt .ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;font:900 18px var(--serif);color:#fff3dc;background:var(--cheong)}.opt.red .ic{background:var(--ju)}
+.opt small{color:var(--mu)}
 .done h2{font-size:22px}.note{max-width:470px;background:#fbf5e6;border:1px solid rgba(73,48,31,.25);padding:10px 14px;font-size:13px;color:#4a3a24;margin-top:8px}
 </style></head><body>
 <header><div class="seal">戰</div><div><h1>CGMS Launcher 설치</h1><small>KOREA WAR · 서버 전용 런처 <span id="ver"></span></small></div></header>
 <main>
+ <section class="pg" id="p0">
+  <h2>이미 설치돼 있어요</h2><p class="lead">이 컴퓨터에 CGMS Launcher <span id="oldv"></span>가 있어요. 어떻게 할까요?</p>
+  <div class="pick">
+   <button class="opt on" data-mode="repair"><span class="ic">復</span><span><b>복구하기<span class="tag">추천</span></b>런처를 새것으로 바꾸고, 게임 파일(마인크래프트 · 모드 · 리소스팩)을 하나하나 확인해서 틀린 것만 다시 받아요.<br><small>로그인 · 설정 · 스크린샷 그대로. 게임이 이상하거나 안 켜질 때 먼저 해 보세요.</small></span></button>
+   <button class="opt red" data-mode="clean"><span class="ic">新</span><span><b>지우고 새로 깔기</b>예전 게임 파일과 설정을 모두 지우고 처음처럼 새로 깔아요.<br><small>로그인 · 내 모습(스킨) · 스크린샷은 남겨요. 처음 켤 때 게임 파일(약 700MB)을 다시 받아요.</small></span></button>
+  </div>
+ </section>
  <section class="pg on" id="p1">
   <h2>설치하기 전에 읽어 주세요</h2><p class="lead">아래 이용약관과 개인정보 안내에 동의하면 설치를 시작해요.</p>
   <div id="terms">불러오는 중…</div>
@@ -83,11 +96,15 @@ fetch("/terms.html").then(r=>r.text()).then(t=>{$("terms").innerHTML=t;
 const reqs=[...document.querySelectorAll(".req")];
 function sync(){const ok=reqs.every(c=>c.checked);$("cAll").checked=ok;if(page===1)$("go").disabled=!ok}
 reqs.forEach(c=>c.onchange=sync);$("cAll").onchange=()=>{reqs.forEach(c=>c.checked=$("cAll").checked);sync()};
-let page=1, timer=null, cd=0;
-function show(n){page=n;for(const i of [1,2,3])$("p"+i).classList.toggle("on",i===n)}
+let page=1, timer=null, cd=0, mode="new";
+const goTxt={new:"동의하고 설치",repair:"동의하고 복구",clean:"동의하고 새로 깔기"}, doing={new:"설치하는 중",repair:"복구하는 중",clean:"새로 까는 중"};
+function show(n){page=n;for(const i of [0,1,2,3])$("p"+i).classList.toggle("on",i===n)}
+document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{document.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===b));mode=b.dataset.mode});
 $("go").onclick=async()=>{
-  if(page===1){$("go").disabled=true;show(2);$("cancel").disabled=true;$("go").textContent="설치하는 중";await post("/api/setup/install");poll();return}
-  if(page===2){$("err").style.display="none";$("go").disabled=true;$("go").textContent="설치하는 중";await post("/api/setup/install");poll();return}
+  if(page===0){if(mode==="clean"&&!confirm("예전 게임 파일과 설정을 모두 지우고 새로 깔까요?\n(로그인 · 스크린샷은 남아요)"))return;
+    show(1);$("go").textContent=goTxt[mode];sync();return}
+  if(page===1){$("go").disabled=true;show(2);$("cancel").disabled=true;$("go").textContent=doing[mode];$("p2t").textContent=doing[mode];await post("/api/setup/install",{mode});poll();return}
+  if(page===2){$("err").style.display="none";$("go").disabled=true;$("go").textContent=doing[mode];await post("/api/setup/install",{mode});poll();return}
   if(page===3){clearInterval(timer);post("/api/setup/launch")}
 };
 $("cancel").onclick=()=>post("/api/setup/cancel");
@@ -97,10 +114,11 @@ async function poll(){
   $("barv").style.width=`calc(${Math.round(s.pct)}% - 4px)`;$("pct").textContent=Math.round(s.pct)+"%";
   $("stepTxt").textContent=s.phase==="done"?"끝":s.steps[Math.min(s.step,s.steps.length-1)]||"";
   if(s.phase==="error"){$("p2t").textContent="설치하지 못했어요";$("err").style.display="block";$("err").textContent=s.error;$("go").disabled=false;$("go").textContent="다시 시도";$("cancel").disabled=false;$("cancel").textContent="닫기";return}
-  if(s.phase==="done"){setTimeout(()=>{show(3);$("go").disabled=false;cd=5;$("go").textContent=`런처 열기 (${cd})`;$("cancel").hidden=true;
+  if(s.phase==="done"){setTimeout(()=>{show(3);if(mode!=="new"){$("p3").querySelector("h2").textContent=mode==="repair"?"복구를 마쳤어요":"새로 깔았어요";$("p3").querySelector(".note").textContent=mode==="repair"?"런처를 켜면 게임 파일을 하나하나 확인해요. 홈 화면 아래 막대에서 진행률을 볼 수 있어요.":"처음 켜면 마인크래프트 · 자바 · 모드(약 700MB)를 다시 받아요."}$("go").disabled=false;cd=5;$("go").textContent=`런처 열기 (${cd})`;$("cancel").hidden=true;
     timer=setInterval(()=>{cd--;if(cd<=0){clearInterval(timer);$("go").textContent="런처 여는 중";post("/api/setup/launch")}else $("go").textContent=`런처 열기 (${cd})`},1000)},500);return}
   setTimeout(poll,150);
 }
 fetch("/api/setup/state").then(r=>r.json()).then(s=>{$("where").textContent=s.where;$("ver").textContent=s.version?"· "+s.version:"";
-  $("steps").innerHTML=s.steps.map(n=>`<li><i></i>${n}</li>`).join("")});
+  $("steps").innerHTML=s.steps.map(n=>`<li><i></i>${n}</li>`).join("");
+  if(s.existing){mode="repair";$("oldv").textContent=s.oldVersion?"("+s.oldVersion+") ":"";show(0);$("go").disabled=false;$("go").textContent="다음"}});
 </script></body></html>

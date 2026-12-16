@@ -703,7 +703,26 @@ func prefetch() {
 		setStatus("idle", "", 0)
 		return
 	}
+	if deepCheck.Swap(false) {
+		logger.Printf("게임 파일 고치기 끝")
+		setStatus("ready", "게임 파일을 모두 확인하고 고쳤어요", 0)
+		return
+	}
 	setStatus("ready", "게임 파일 준비 끝", 0)
+}
+
+// 2.1.5 「게임 파일 고치기」: 모든 파일을 sha1 로 다시 확인하고 틀린 것만 다시 받음 (서버 모드 · 리소스팩 포함). 게임이 켜져 있으면 안 함
+func repairFiles() string {
+	if directRunning() {
+		return "게임을 끈 다음에 해 주세요"
+	}
+	if busy() {
+		return "지금 받는 중이에요. 끝나고 다시 눌러 주세요"
+	}
+	deepCheck.Store(true)
+	logger.Printf("게임 파일 고치기 시작")
+	go prefetch()
+	return ""
 }
 
 // 게임 시작 버튼 (직접 실행): 토큰 확인 -> 받기·업데이트 -> 실행
@@ -731,6 +750,7 @@ func playDirect() {
 		fail(err)
 		return
 	}
+	deepCheck.Store(false)
 	setStatus("prepare", "게임 켜는 중", 0)
 	if err := launchGame(p); err != nil {
 		fail(err)

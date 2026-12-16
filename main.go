@@ -250,6 +250,10 @@ func main() {
 		if a == "--updated" {
 			updated = true
 		}
+		if a == "--repair" { // 2.1.5 설치 도구에서 「복구」 · 「지우고 새로 깔기」 로 깔았음 → 다음에 받을 때 모든 파일 확인
+			deepCheck.Store(true)
+			logger.Printf("설치 도구가 복구를 부탁함: 게임 파일을 모두 확인해요")
+		}
 	}
 	go cleanOldExe()
 	if updated {

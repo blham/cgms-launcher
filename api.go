@@ -220,6 +220,17 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
+	mux.HandleFunc("/api/repair", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 게임 파일 고치기
+		if _, err := fetchManifest(); err != nil {
+			writeJSON(w, map[string]string{"error": "서버 목록을 못 받았어요: " + err.Error()})
+			return
+		}
+		if e := repairFiles(); e != "" {
+			writeJSON(w, map[string]string{"error": e})
+			return
+		}
+		writeJSON(w, map[string]bool{"ok": true})
+	}))
 	mux.HandleFunc("/api/play", guard(func(w http.ResponseWriter, r *http.Request) {
 		go play()
 		writeJSON(w, map[string]bool{"ok": true})
