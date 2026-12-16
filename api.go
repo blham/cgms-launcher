@@ -250,6 +250,15 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]string{"ok": "서버장에게 보냈어요. 고마워요!"})
 	}))
+	mux.HandleFunc("/api/perf/bench", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 성능 시험 결과로 단계 고르기
+		var in benchIn
+		_ = json.NewDecoder(io.LimitReader(r.Body, 2048)).Decode(&in)
+		if len(in.Renderer) > 200 {
+			in.Renderer = in.Renderer[:200]
+		}
+		level, why := runBench(in)
+		writeJSON(w, map[string]string{"level": level, "why": why})
+	}))
 	mux.HandleFunc("/api/me", func(w http.ResponseWriter, r *http.Request) { // 2.1.5 홈 「내 전적」 (서버 /launcher/me.json)
 		a := currentAccount()
 		if a == nil || a.UUID == "" {

@@ -519,6 +519,8 @@ body.night .bg{color:var(--meok)}
 body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.night #steps .st.cur{color:var(--meok)}body.night #steps .st i{background:#5a4e3c}body.night .cap a{color:#7fc4b3}body.night #capline:before,body.night #capline:after{background:rgba(232,205,150,.3)}
 #meLine{position:absolute;left:146px;top:729px;width:568px;font:600 12.5px var(--sans);color:var(--mu);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
 #meLine b{color:var(--meok);font-weight:800}#meLine i{font-style:normal;color:var(--ju);font-weight:800}#meLine .sep{opacity:.45}
+#benchGate{z-index:66}#benchGate .in{width:560px;padding:22px 28px 20px;text-align:center}#benchGate .ttl{font:700 13px var(--serif);letter-spacing:.32em;color:var(--ju)}#benchGate h3{font:800 21px/1.35 var(--serif);margin:4px 0 6px}
+#benchCv{width:480px;height:270px;background:#120e0a;border:2px solid var(--geum);display:block;margin:8px auto}#benchTx{font:600 13px/1.6 var(--sans);color:var(--mu);min-height:42px}
 #chgGate{z-index:65}#chgGate .in{width:560px;padding:22px 28px 20px}#chgGate .ttl{font:700 13px var(--serif);letter-spacing:.32em;color:var(--ju)}#chgGate h3{font:800 22px/1.35 var(--serif);margin:4px 0 10px}
 #chgGate ul{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}#chgGate li{font:500 14px/1.5 var(--sans);color:var(--meok);padding-left:2px}
 #termsGate{z-index:70}#termsGate .in{width:720px;padding:22px 28px 20px;display:flex;flex-direction:column;max-height:640px}
@@ -693,7 +695,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
   <div class="ph"><h2 data-ttl>설정</h2><div class="sub">이 컴퓨터에만 저장돼요</div><button class="bs back" data-close>← 홈으로</button></div>
   <div class="scols">
     <div class="doc cl" style="padding:4px 22px 18px">
-      <div class="fr"><label>게임 성능</label><div><div class="seg" id="perfSeg"><button class="bg" data-v="low">똥컴</button><button class="bg" data-v="mid">일반</button><button class="bg" data-v="high">최상급</button></div><small id="perfMsg">누르면 메모리 · 무거운 모드 · 셰이더 · 그래픽 설정을 한 번에 맞춰요 (그래픽은 다음에 켤 때). 그 뒤 게임에서 바꾼 건 그대로예요</small></div></div>
+      <div class="fr"><label>게임 성능</label><div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg" id="perfSeg"><button class="bg" data-v="low">똥컴</button><button class="bg" data-v="mid">일반</button><button class="bg" data-v="high">최상급</button></div><button class="bg" id="benchAgain">시험해서 고르기</button></div><small id="perfMsg">누르면 메모리 · 무거운 모드 · 셰이더 · 그래픽 설정을 한 번에 맞춰요 (그래픽은 다음에 켤 때). 그 뒤 게임에서 바꾼 건 그대로예요</small></div></div>
       <div class="fr"><label>메모리</label><div><div class="seg" id="memSeg"></div><small>많이 줄수록 부드럽지만, 컴퓨터 메모리의 절반을 넘기지 마세요</small><select id="mem" hidden><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096">4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div></div>
       <div class="fr" hidden><label for="rname">게임 속 이름</label><div><input type="text" id="rname" maxlength="10" autocomplete="off"><small>머리 위 이름표·탭 목록·채팅에 보이는 본인의 실명 (본명이 아니면 불이익이 있어요)</small></div></div>
       <div class="fr"><label>디스코드</label><div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bs navy" id="dcLink">디스코드 연결</button><span id="dcState" style="color:var(--mu);font-size:12.5px"></span></div><small>세력 역할·음성 채널이 자동으로 맞춰지고, 처음 들어올 때 입장 확인도 이걸로 해요</small></div></div>
@@ -722,6 +724,7 @@ body.night #logo .s,body.night #capline,body.night #steps{color:var(--mu)}body.n
     <div style="display:flex;align-items:center;gap:12px;margin-top:8px"><button class="bp" id="gateOk">새기기</button><span style="font:500 12px var(--sans);color:var(--mu2)">나중에 설정에서 바꿀 수 있어요</span></div></div>
 </div></div></div>
 
+<div id="benchGate" class="modal" hidden><div class="lat"><div class="in"><div class="ttl">처음 한 번</div><h3>이 컴퓨터에 맞게 게임 성능을 골라요</h3><canvas id="benchCv" width="1280" height="720"></canvas><div id="benchTx">5초쯤 걸려요. 잠깐만 기다려 주세요</div><button class="bp" id="benchOk" hidden>좋아요</button></div></div></div>
 <div id="chgGate" class="modal" hidden><div class="lat"><div class="in"><div class="ttl">새 소식</div><h3 id="chgH">이번 업데이트에서 바뀐 것</h3><ul id="chgL"></ul><button class="bp" id="chgOk">알겠어요</button></div></div></div>
 <div id="termsGate" class="modal" hidden><div class="lat"><div class="in">
   <div class="ttl">◆ 이용약관</div><h3 id="tTitle">이용약관과 개인정보 안내에 동의해 주세요</h3>
@@ -943,7 +946,8 @@ async function tick(){
     if($("crFix"))$("crFix").onclick=async()=>{$("crFix").disabled=true;let r;try{r=await post("/api/crash/fix",{action:cr.action})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crFix").disabled=false};
     $("crSend").onclick=async()=>{$("crSend").disabled=true;let r;try{r=await post("/api/crash/send",{})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crSend").disabled=false;else $("crSend").textContent="보냈어요"}}}
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
-  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");setSeg("alert",s.alerts||"on");setSeg("pres",s.config.noPresence?"0":"1");$("alertRow").hidden=!s.traySupported;perfSel(s.config.perf||"");if(s.config.perfAuto&&s.config.perf)$("perfMsg").textContent="컴퓨터 램을 보고 「"+(s.config.perf==="low"?"똥컴":"일반")+"」 으로 골라 뒀어요. 바꿔도 돼요";$("rname").value=s.config.realName||"";hopae()}
+  if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");setSeg("alert",s.alerts||"on");setSeg("pres",s.config.noPresence?"0":"1");$("alertRow").hidden=!s.traySupported;perfSel(s.config.perf||"");if(s.config.perfAuto&&s.config.perf)$("perfMsg").textContent="시험해서 「"+({low:"똥컴",mid:"일반",high:"최상급"})[s.config.perf]+"」 으로 골랐어요 — "+(s.config.perfWhy||"")+". 바꿔도 돼요";
+   if(!s.config.perf&&!benchTried&&s.account){benchTried=true;setTimeout(runBench,1500)}$("rname").value=s.config.realName||"";hopae()}
   const needTerms=!!s.askTerms; if(!termsView&&!(needTerms&&termsAsk))$("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다 · 2.1.1 버튼으로 연 창은 1초마다 닫지 않음
   const noName=false; $("nameGate").hidden=true;   // 2.0.0 실명 없앰 if(noName&&document.activeElement!==$("gateName"))$("gateName").focus();
   if(noName) $("play").disabled=true;
@@ -1537,6 +1541,43 @@ async function meTick(){if(!window.ACC_NAME){$("meLine").hidden=true;return}let 
  if(d.title)p.push(esc(d.title));p.push(`처치 ${num(d.kills)}`);p.push(`성 빼앗음 ${num(d.captures)}`);p.push(`칭호 ${num(d.titles||0)}`);if(d.accessories)p.push(`장신구 ${num(d.accessories)}`);
  $("meLine").innerHTML="내 전적 "+sep+p.join(sep);$("meLine").hidden=false}
 setInterval(meTick,60000);setTimeout(meTick,2500);
+// 2.1.5 성능 시험: WebGL2 로 상자 6만 개 → 30만 개를 2.5초씩 그려 초당 화면 수를 재고, 런처가 처리 장치 · 램과 같이 봐서 단계를 고름
+let benchTried=false;
+async function runBench(){
+ $("benchGate").hidden=false;$("benchOk").hidden=true;$("benchTx").textContent="5초쯤 걸려요. 잠깐만 기다려 주세요";
+ const cv=$("benchCv"),gl=cv.getContext("webgl2",{antialias:false,powerPreference:"high-performance"});let fps1=0,fps2=0,ren="";
+ if(gl){const dbg=gl.getExtension("WEBGL_debug_renderer_info");ren=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pg=gl.createProgram();
+  gl.attachShader(pg,sh(gl.VERTEX_SHADER,`#version 300 es
+  in vec3 p;in vec3 n;uniform float t;uniform float N;out vec3 vn;out float h;
+  float hash(float x){return fract(sin(x*12.9898)*43758.5453);}
+  void main(){float i=float(gl_InstanceID);float a=hash(i)*6.283+t*(.2+hash(i+1.)*.5);float r=.15+hash(i+2.)*.85;
+   vec3 c=vec3(cos(a)*r*1.6,(hash(i+3.)-.5)*1.8,sin(a)*r);float s=.012+hash(i+4.)*.02;
+   float ca=cos(t+i),sa=sin(t+i);vec3 q=vec3(p.x*ca-p.z*sa,p.y,p.x*sa+p.z*ca)*s+c;
+   vn=vec3(n.x*ca-n.z*sa,n.y,n.x*sa+n.z*ca);h=hash(i+5.);gl_Position=vec4(q.x,q.y*1.7,q.z*.5+.5,1.);}`));
+  gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,`#version 300 es
+  precision highp float;in vec3 vn;in float h;out vec4 o;
+  void main(){float l=.35+.65*max(dot(normalize(vn),normalize(vec3(.4,.8,.5))),0.);vec3 c=mix(vec3(.6,.18,.15),vec3(.77,.63,.3),h);
+   for(int k=0;k<6;k++)c=c*.98+.01*sin(c*7.+float(k));o=vec4(c*l,1.);}`));
+  gl.linkProgram(pg);gl.useProgram(pg);
+  const F=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]],v=[];
+  for(const f of F){const [a,b,c]=f,u=a?[0,1,0]:[1,0,0],w=[b*u[2]-c*u[1],c*u[0]-a*u[2],a*u[1]-b*u[0]];
+   const P=(x,y)=>[a+u[0]*x+w[0]*y,b+u[1]*x+w[1]*y,c+u[2]*x+w[2]*y,a,b,c];v.push(...P(-1,-1),...P(1,-1),...P(1,1),...P(-1,-1),...P(1,1),...P(-1,1))}
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  const lp=gl.getAttribLocation(pg,"p"),ln=gl.getAttribLocation(pg,"n");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,3,gl.FLOAT,false,24,12);
+  gl.enable(gl.DEPTH_TEST);const ut=gl.getUniformLocation(pg,"t");
+  const stage=(count,ms)=>new Promise(res=>{let fr=0,t0=0;const st=performance.now();
+   const draw=now=>{gl.viewport(0,0,1280,720);gl.clearColor(.07,.055,.04,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(ut,now/1000);gl.drawArraysInstanced(gl.TRIANGLES,0,36,count);
+    const e=now-st;if(e>500){if(!t0)t0=now;fr++}if(e<ms)requestAnimationFrame(draw);else res(fr/((now-t0)/1000||1))};requestAnimationFrame(draw)});
+  $("benchTx").textContent="그래픽 시험 1/2 (상자 6만 개)";fps1=await stage(60000,2500);
+  $("benchTx").textContent="그래픽 시험 2/2 (상자 30만 개)";fps2=fps1<25?fps1/4:await stage(300000,2500);}
+ $("benchTx").textContent="처리 장치 · 램 확인 중";
+ let r;try{r=await post("/api/perf/bench",{fps1,fps2,renderer:ren})}catch(e){r=null}
+ if(!r||!r.level){$("benchTx").textContent="시험을 끝내지 못했어요. 설정 → 게임 성능에서 골라 주세요";$("benchOk").hidden=false;$("benchOk").onclick=()=>$("benchGate").hidden=true;return}
+ const nm={low:"똥컴",mid:"일반",high:"최상급"}[r.level];$("benchTx").innerHTML=`<b style="color:var(--ju);font-size:16px">「${nm}」 으로 골랐어요</b><br>${esc(r.why)}<br>설정 → 게임 성능에서 언제든 바꿀 수 있어요`;
+ $("benchOk").hidden=false;$("benchOk").onclick=()=>$("benchGate").hidden=true;perfSel(r.level);filled=false;mods=null}
+$("benchAgain").onclick=()=>runBench();
 // 2.1.5 밤 모드 (이 컴퓨터에만 기억)
 function themePref(){try{return localStorage.getItem("kwTheme")||"auto"}catch(e){return "auto"}}
 function applyTheme(){const p=themePref(),h=new Date().getHours(),n=p==="night"||(p==="auto"&&(h>=19||h<7));document.body.classList.toggle("night",n);

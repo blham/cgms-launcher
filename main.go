@@ -77,6 +77,7 @@ type Config struct {
 	PerfPending bool            `json:"perfPending,omitempty"`    // 2.1.3 다음에 켤 때 그래픽 설정을 써 넣을지
 	Tray        *bool           `json:"tray,omitempty"`           // 2.1.5 창을 닫아도 알림 칸에 남아 전쟁 알림 (없으면 켬)
 	NoAlerts    bool            `json:"noAlerts,omitempty"`       // 2.1.5 알림 칸에는 남되 알림은 안 띄움
+	PerfWhy     string          `json:"perfWhy,omitempty"`        // 2.1.5 성능 시험 결과 한 줄
 	PerfAuto    bool            `json:"perfAuto,omitempty"`       // 2.1.5 성능 단계를 런처가 램을 보고 골랐음 (설정에 「자동으로 골랐어요」)
 	NoPresence  bool            `json:"noPresence,omitempty"`     // 2.1.5 디스코드 「게임 중」 표시 끔
 	TrayHinted  bool            `json:"trayHinted,omitempty"`     // 2.1.5 「알림 칸에 남아요」 를 한 번 알려 줬는지
@@ -272,7 +273,6 @@ func main() {
 	go cleanupLegacyInstall()                                  // 1.8.1 예전 이름 설치 폴더 정리
 	go func() { time.Sleep(3 * time.Second); startAlerts() }() // 2.1.5 알림 칸 아이콘 · 전쟁 알림
 	startPresence()                                            // 2.1.5 디스코드 「게임 중」 표시
-	autoPerf()                                                 // 2.1.5 성능 단계 자동
 	loadAccount()
 
 	ui := fmt.Sprintf("http://localhost:%d/", uiPort)
