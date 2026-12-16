@@ -646,9 +646,13 @@ func launchGame(p *Prepared) error {
 			code = cmd.ProcessState.ExitCode()
 		}
 		logger.Printf("게임 끝 (코드 %d, %s) %v", code, ran.Round(time.Second), err)
-		if code != 0 && ran < 2*time.Minute {
+		if ci := analyzeCrash(gd, logPath, gameStart, code); ci != nil { // 2.1.5 튕김: 이유 · 고치는 버튼
+			txt := "게임이 꺼졌어요"
+			if ran < 2*time.Minute {
+				txt = "게임이 바로 꺼졌어요"
+			}
 			statusMu.Lock()
-			status = Status{Phase: "error", Text: "게임이 바로 꺼졌어요", Error: fmt.Sprintf("게임이 켜지다가 꺼졌어요 (코드 %d). 아래 기록을 서버장에게 보내 주세요.", code), LogTail: tail(logPath, 40)}
+			status = Status{Phase: "error", Text: txt, Error: ci.Title + " — " + ci.Detail, LogTail: tail(logPath, 40), Crash: ci}
 			statusMu.Unlock()
 		} else {
 			setStatus("idle", "게임이 끝났어요", 0)

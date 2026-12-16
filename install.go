@@ -25,12 +25,13 @@ import (
 
 // ---------------------------------------------------------------- 진행 상황
 type Status struct {
-	Phase   string `json:"phase"` // idle | prepare | running | error
-	Text    string `json:"text"`
-	Done    int64  `json:"done"`
-	Total   int64  `json:"total"`
-	Error   string `json:"error,omitempty"`
-	LogTail string `json:"logTail,omitempty"`
+	Phase   string     `json:"phase"` // idle | prepare | running | error
+	Text    string     `json:"text"`
+	Done    int64      `json:"done"`
+	Total   int64      `json:"total"`
+	Error   string     `json:"error,omitempty"`
+	LogTail string     `json:"logTail,omitempty"`
+	Crash   *CrashInfo `json:"crash,omitempty"` // 2.1.5 튕긴 이유 · 고치는 버튼
 }
 
 var (

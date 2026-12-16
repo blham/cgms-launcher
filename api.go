@@ -231,6 +231,25 @@ func registerAPI(mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]bool{"ok": true})
 	}))
+	mux.HandleFunc("/api/crash/fix", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 튕김 고치기 버튼
+		var in struct {
+			Action string `json:"action"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in)
+		msg, err := applyCrashFix(in.Action)
+		if err != nil {
+			writeJSON(w, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]string{"ok": msg})
+	}))
+	mux.HandleFunc("/api/crash/send", guard(func(w http.ResponseWriter, r *http.Request) { // 2.1.5 서버장에게 보내기
+		if err := sendCrash(); err != nil {
+			writeJSON(w, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, map[string]string{"ok": "서버장에게 보냈어요. 고마워요!"})
+	}))
 	mux.HandleFunc("/api/play", guard(func(w http.ResponseWriter, r *http.Request) {
 		go play()
 		writeJSON(w, map[string]bool{"ok": true})

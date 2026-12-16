@@ -142,6 +142,11 @@ canvas#fib{position:absolute;inset:0}
 .bar{height:5px;background:rgba(73,48,31,.15);margin-top:9px;overflow:hidden;opacity:0;transition:opacity .3s}
 .bar.on{opacity:1}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--geum),var(--geum2));transition:width .25s}
 .err{margin-top:8px;border-left:3px solid var(--ju);background:rgba(152,45,37,.08);padding:7px 10px;font-size:12px;line-height:1.5;user-select:text;max-height:96px;overflow:auto}
+.crash{margin-top:8px;border:1.5px solid var(--ju);background:#fbf1e4;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.crash b{display:block;font:800 14px var(--serif);color:var(--ju);margin-bottom:2px}.crash .cb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.crash .cm{color:var(--mu);font-size:12px}.crash details{margin-top:6px}.crash summary{cursor:pointer;color:var(--mu);font-size:11.5px}
+.crash .bp.sm{height:34px;padding:0 16px;font-size:13.5px}
+.crash pre{white-space:pre-wrap;word-break:break-all;font-size:10.5px;margin:6px 0 0;color:var(--mu);max-height:90px;overflow:auto}
 .err pre{white-space:pre-wrap;word-break:break-all;font-size:10.5px;margin:6px 0 0;color:var(--mu)}
 .warn{border-left-color:var(--geum);background:rgba(197,160,77,.12)}
 /* 1.8.8 런처 업데이트 버튼 */
@@ -554,6 +559,7 @@ canvas#fib{position:absolute;inset:0}
       <div id="motd"></div><div id="hours" hidden></div>
       <div class="err warn" id="autherr" hidden></div>
       <div class="err" id="err" hidden></div>
+      <div class="crash" id="crash" hidden></div>
       <div id="dcRow" hidden><button id="dcHome"><svg viewBox="0 0 71 55"><path d="M60 4.6A58 58 0 0 0 45.6.2l-1.8 3.7a54 54 0 0 0-16.2 0L25.8.2A58 58 0 0 0 11.3 4.6 59.6 59.6 0 0 0 .9 44.8 58.3 58.3 0 0 0 18.6 53.8l3.8-5.2a38 38 0 0 1-6-2.9l1.5-1.1a41.6 41.6 0 0 0 35.4 0l1.5 1.1a38 38 0 0 1-6 2.9l3.8 5.2a58 58 0 0 0 17.8-9A59.4 59.4 0 0 0 60 4.6ZM23.7 36.7c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.3 6.4 7.2-2.8 7.2-6.4 7.2Z"/></svg><span>디스코드 연결</span></button><span id="dcHint"></span></div>
     </div>
   </div>
@@ -891,7 +897,12 @@ async function tick(){
   $("bar").classList.toggle("on",busy||st.total>0);
   $("barv").style.width=(st.total>0?Math.min(100,Math.round(st.done*100/st.total)):(busy?8:(s.running||st.phase==="done"?100:0)))+"%";
   $("stat").textContent=(st.text||"")+(st.total>0&&busy?`  ${st.done} / ${st.total}`:"")||" ";
-  $("err").hidden=!st.error; if(st.error)$("err").innerHTML=esc(st.error)+(st.logTail?`<pre>${esc(st.logTail)}</pre>`:"");
+  const cr=st.crash; $("err").hidden=!st.error||!!cr; if(st.error&&!cr)$("err").innerHTML=esc(st.error)+(st.logTail?`<pre>${esc(st.logTail)}</pre>`:"");
+  $("crash").hidden=!cr; if(cr){const key=cr.kind+cr.code+cr.title; if($("crash").dataset.k!==key){$("crash").dataset.k=key;   // 2.1.5 튕김: 이유 · 고치는 버튼 · 서버장에게 보내기
+    $("crash").innerHTML=`<b>${esc(cr.title)}</b>${esc(cr.detail)}<div class="cb">${cr.action?`<button class="bp sm" id="crFix">${esc(cr.label)}</button>`:""}<button class="bg" id="crSend"${cr.sent?" disabled":""}>${cr.sent?"보냈어요":"서버장에게 보내기"}</button><span class="cm" id="crMsg"></span></div>`+(st.logTail?`<details><summary>게임 기록 보기</summary><pre>${esc(st.logTail)}</pre></details>`:"");
+    const msg=t=>$("crMsg").textContent=t;
+    if($("crFix"))$("crFix").onclick=async()=>{$("crFix").disabled=true;let r;try{r=await post("/api/crash/fix",{action:cr.action})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crFix").disabled=false};
+    $("crSend").onclick=async()=>{$("crSend").disabled=true;let r;try{r=await post("/api/crash/send",{})}catch(e){r={error:"런처와 연결이 끊겼어요"}}msg(r.error||r.ok);if(r.error)$("crSend").disabled=false;else $("crSend").textContent="보냈어요"}}}
   if(window.ACC_NAME!==((a&&a.name)||"")){window.ACC_NAME=(a&&a.name)||"";hopae()}
   if(!filled){filled=true;setSeg("mem",String(s.config.memoryMB));setSeg("auto",s.config.autoJoin?"1":"0");perfSel(s.config.perf||"");$("rname").value=s.config.realName||"";hopae()}
   const needTerms=!!s.askTerms; if(!termsView&&!(needTerms&&termsAsk))$("termsGate").hidden=true;   // 2.0.7 약관은 「약관 읽고 동의하기」 단계 버튼으로 연다 · 2.1.1 버튼으로 연 창은 1초마다 닫지 않음
