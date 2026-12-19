@@ -17,6 +17,14 @@ type perfLevel struct {
 }
 
 var perfLevels = map[string]perfLevel{
+	// 2.1.8 (서버장 "똥똥컴 모드") 아주 느린 컴퓨터: 시야 4 · 그림자 · 흔들림 · 꾸미기 모드까지 끔. 가벼운 리소스팩은 게임에서 /저사양
+	"vlow": {2560,
+		map[string]bool{"iris": false, "complementary-reimagined": false, "lambdynlights": false, "skinlayers3d": false, "continuity": false,
+			"chat_heads": false, "chatanimation": false, "smoothscroll": false, "boatiview": false},
+		map[string]string{"graphicsPreset": `"fast"`, "renderDistance": "4", "simulationDistance": "5", "renderClouds": `"false"`,
+			"particles": "2", "entityDistanceScaling": "0.5", "biomeBlendRadius": "0", "mipmapLevels": "0", "cutoutLeaves": "false",
+			"weatherRadius": "3", "improvedTransparency": "false", "ao": "false", "entityShadows": "false", "bobView": "false",
+			"maxFps": "60", "enableVsync": "false", "menuBackgroundBlurriness": "0"}, false},
 	"low": {3072,
 		map[string]bool{"iris": false, "complementary-reimagined": false, "lambdynlights": false, "skinlayers3d": false, "continuity": false},
 		map[string]string{"graphicsPreset": `"fast"`, "renderDistance": "6", "simulationDistance": "5", "renderClouds": `"false"`,

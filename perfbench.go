@@ -40,8 +40,8 @@ type benchIn struct {
 	Renderer string  `json:"renderer"`
 }
 
-var tierName = map[string]string{"low": "똥컴", "mid": "일반", "high": "최상급"}
-var tierRank = map[string]int{"low": 0, "mid": 1, "high": 2}
+var tierName = map[string]string{"vlow": "똥똥컴", "low": "똥컴", "mid": "일반", "high": "최상급"}
+var tierRank = map[string]int{"vlow": -1, "low": 0, "mid": 1, "high": 2}
 
 func lowest(a, b string) string {
 	if tierRank[b] < tierRank[a] {
@@ -57,6 +57,8 @@ func decideTier(g benchIn, ramMB int, cpu float64) (string, string) {
 	switch {
 	case strings.Contains(r, "swiftshader") || strings.Contains(r, "basic render") || strings.Contains(r, "llvmpipe") || strings.Contains(r, "software"):
 		gpu = "low"
+	case g.Fps1 > 0 && g.Fps1 < 15: // 2.1.8 아주 느림
+		gpu = "vlow"
 	case g.Fps1 < 40:
 		gpu = "low"
 	case g.Fps2 >= 50:
