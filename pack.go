@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,11 +21,23 @@ type PackFile struct {
 	Size int64  `json:"size"`
 }
 
+// 2.1.8 게임 성능 「똥똥컴」이고 서버가 가벼운 팩을 주면 그걸 같은 이름으로 깔고, 서버에도 알려서 같은 팩을 보내게 함.
+func wantLightPack(man *Manifest) bool {
+	return getCfg().Perf == "vlow" && man.ResourcePackLight != nil && man.ResourcePackLight.Sha1 != ""
+}
+
 func syncPack(man *Manifest) {
 	if man == nil || man.ResourcePack == nil || man.ResourcePack.Sha1 == "" {
 		return
 	}
+	light := wantLightPack(man)
+	if err := tellLightPack(light); err != nil {
+		logger.Printf("서버에 가벼운 팩 상태를 알리지 못했어요: %v", err)
+	}
 	rp := man.ResourcePack
+	if light {
+		rp = man.ResourcePackLight
+	}
 	url := rp.URL
 	if !strings.HasPrefix(url, "http") {
 		url = filesBase() + "/" + strings.TrimPrefix(url, "/")
@@ -81,4 +95,57 @@ func enablePack(gd string) {
 	}
 	_ = os.MkdirAll(gd, 0o755)
 	_ = os.WriteFile(opt, []byte(strings.Join(lines, "\n")+"\n"), 0o644)
+}
+
+// 2.1.8 서버에 「이 계정은 가벼운 팩」 을 알림 (바뀌었을 때만). 디스코드 연결처럼 모장 join → 서버가 hasJoined 로 본인 확인.
+// 마인크래프트 토큰은 모장에게만 감.
+func tellLightPack(on bool) error {
+	a := currentAccount()
+	if a == nil || a.UUID == "" {
+		return nil
+	}
+	v := "0"
+	if on {
+		v = "1"
+	}
+	key := a.UUID + ":" + v
+	if getCfg().LowPackSent == key {
+		return nil
+	}
+	if !on && getCfg().LowPackSent == "" {
+		return nil // 한 번도 켠 적 없으면 알릴 것 없음
+	}
+	if err := ensureFreshToken(); err != nil {
+		return err
+	}
+	a = currentAccount()
+	if a == nil || a.McToken == "" {
+		return fmt.Errorf("no token")
+	}
+	var ch struct {
+		ServerID string `json:"serverId"`
+	}
+	if err := getJSON(filesBase()+"/launcher/lowspec-challenge", &ch); err != nil || ch.ServerID == "" {
+		return fmt.Errorf("challenge: %v", err)
+	}
+	code, raw, err := postJSON(sessionJoin, map[string]string{
+		"accessToken":     a.McToken,
+		"selectedProfile": a.UUID,
+		"serverId":        ch.ServerID,
+	}, nil, nil)
+	if err != nil || (code != 204 && code != 200) {
+		return fmt.Errorf("session join: %d %v %s", code, err, string(raw))
+	}
+	var out struct {
+		OK bool `json:"ok"`
+	}
+	if err := getJSON(filesBase()+"/launcher/lowspec?name="+url.QueryEscape(a.Name)+"&sid="+ch.ServerID+"&on="+v, &out); err != nil || !out.OK {
+		return fmt.Errorf("lowspec: %v", err)
+	}
+	cfgMu.Lock()
+	cfg.LowPackSent = key
+	cfgMu.Unlock()
+	saveConfig()
+	logger.Printf("서버에 가벼운 팩 %s 을 알렸어요", v)
+	return nil
 }

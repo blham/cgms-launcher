@@ -313,18 +313,19 @@ func optEnabled(m OptMod) bool {
 }
 
 type Manifest struct {
-	Minecraft     string            `json:"minecraft"`
-	FabricLoader  string            `json:"fabricLoader"`
-	ClientID      string            `json:"clientId"`
-	Server        string            `json:"server"`
-	Mods          []ModFile         `json:"mods"`
-	Optional      []OptMod          `json:"optional"`
-	Shaders       []OptMod          `json:"shaders,omitempty"` // 1.7.9 셰이더팩 (Modrinth 주소 + sha256)
-	BlockedMods   []string          `json:"blockedMods"`       // 서버가 막는 모드 id (미니맵 등)
-	Launcher      string            `json:"launcher"`
-	LauncherFiles map[string]string `json:"launcherFiles"`
-	LauncherSha1  map[string]string `json:"launcherSha1"`           // 자동 업데이트용 (파일 이름 -> sha1)
-	ResourcePack  *PackFile         `json:"resourcePack,omitempty"` // 2.1.2 미리 깔아 두는 서버 리소스팩
+	Minecraft         string            `json:"minecraft"`
+	FabricLoader      string            `json:"fabricLoader"`
+	ClientID          string            `json:"clientId"`
+	Server            string            `json:"server"`
+	Mods              []ModFile         `json:"mods"`
+	Optional          []OptMod          `json:"optional"`
+	Shaders           []OptMod          `json:"shaders,omitempty"` // 1.7.9 셰이더팩 (Modrinth 주소 + sha256)
+	BlockedMods       []string          `json:"blockedMods"`       // 서버가 막는 모드 id (미니맵 등)
+	Launcher          string            `json:"launcher"`
+	LauncherFiles     map[string]string `json:"launcherFiles"`
+	LauncherSha1      map[string]string `json:"launcherSha1"`                // 자동 업데이트용 (파일 이름 -> sha1)
+	ResourcePack      *PackFile         `json:"resourcePack,omitempty"`      // 2.1.2 미리 깔아 두는 서버 리소스팩
+	ResourcePackLight *PackFile         `json:"resourcePackLight,omitempty"` // 2.1.8 「똥똥컴」 일 때 대신 까는 가벼운 팩
 }
 
 var (
